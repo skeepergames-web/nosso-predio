@@ -33,3 +33,9 @@ Crie uma chave de assinatura e guarde uma cópia segura. No GitHub, cadastre os 
 - Leitura automática do atestado
 - E-mail para a administração a cada pedido
 - Política de privacidade e revisão de segurança por um desenvolvedor antes de usar dados reais
+
+## Boletos por e-mail
+`email/Codigo.gs` e `email/appsscript.json` são um projeto do Google Apps Script. Ele fica dentro da conta Gmail que recebe os boletos, com permissão **só de leitura**.
+1. Em script.google.com, com essa conta, crie um projeto e cole os dois arquivos.
+2. Rode `ligar`, autorize e copie o código que aparece no registro.
+3. No app, como administração: Boletos, E-mail, **Digitar código**. Em **Autorizar um e-mail**, coloque quem manda os boletos.
