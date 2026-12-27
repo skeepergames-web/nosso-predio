@@ -39,3 +39,7 @@ Crie uma chave de assinatura e guarde uma cópia segura. No GitHub, cadastre os 
 1. Em script.google.com, com essa conta, crie um projeto e cole os dois arquivos.
 2. Rode `ligar`, autorize e copie o código que aparece no registro.
 3. No app, como administração: Boletos, E-mail, **Digitar código**. Em **Autorizar um e-mail**, coloque quem manda os boletos.
+
+**Mais de um prédio na mesma caixa:** crie o segundo condomínio e rode no SQL Editor
+`select interno.juntar_predio('Nome do novo', 'Now Smart', array['como ele aparece no e-mail','outro jeito']);`
+Depois, a administração dele autoriza o remetente no app. O que não disser de qual prédio é fica em `boletos_sem_predio`, sem aparecer para ninguém.

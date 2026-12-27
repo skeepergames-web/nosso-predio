@@ -45,7 +45,7 @@ function entrega_(chave, id, autorizados) {
   const cab = n => (m.payload.headers.find(h => h.name.toLowerCase() === n) || {}).value || '';
   const de = remetente_(cab('from'));
   if (autorizados.indexOf(de) < 0) return; // a busca do Gmail aceita parecidos; aqui o endereço tem de ser igual
-  const base = { p_chave: chave, p_mensagem: id, p_remetente: de, p_assunto: cab('subject'), p_recebido: new Date(+m.internalDate).toISOString(), p_confirmado: confirmado_(m.payload.headers, de) };
+  const base = { p_chave: chave, p_mensagem: id, p_remetente: de, p_assunto: cab('subject'), p_recebido: new Date(+m.internalDate).toISOString(), p_confirmado: confirmado_(m.payload.headers, de), p_corpo: corpo_(m.payload) };
   const pdfs = base.p_confirmado ? partes_(m.payload).filter(p => /\.pdf$/i.test(p.filename || '') || (p.mimeType === 'application/pdf' && p.filename)) : [];
   if (!pdfs.length) return chama_('caixa_entregar', Object.assign({ p_anexo: 0, p_arquivo: null }, base));
   // Do último para o primeiro: se falhar no meio, o primeiro ainda não foi e a mensagem inteira é refeita.
@@ -60,6 +60,14 @@ function entrega_(chave, id, autorizados) {
   });
 }
 
+// Texto do e-mail, para achar o nome do prédio quando o assunto não diz
+function corpo_(p) {
+  const acha = t => partes_(p).filter(x => x.mimeType === t && !x.filename && x.body && x.body.data).map(x => {
+    const d = x.body.data; // o Google às vezes manda em texto, às vezes já em bytes
+    return Utilities.newBlob(typeof d === 'string' ? Utilities.base64DecodeWebSafe(d) : d).getDataAsString();
+  }).join(' ');
+  return (acha('text/plain') || acha('text/html').replace(/<(style|script)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ')).slice(0, 15000);
+}
 function partes_(p) { return [p].concat(...(p.parts || []).map(partes_)); }
 function remetente_(f) { const m = f.match(/<([^<>]+)>\s*$/); return (m ? m[1] : f).trim().toLowerCase(); }
 
