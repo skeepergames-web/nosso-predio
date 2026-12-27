@@ -43,3 +43,7 @@ Crie uma chave de assinatura e guarde uma cópia segura. No GitHub, cadastre os 
 **Mais de um prédio na mesma caixa:** crie o segundo condomínio e rode no SQL Editor
 `select interno.juntar_predio('Nome do novo', 'Now Smart', array['como ele aparece no e-mail','outro jeito']);`
 Depois, a administração dele autoriza o remetente no app. O que não disser de qual prédio é fica em `boletos_sem_predio`, sem aparecer para ninguém.
+
+## Quem é quem
+- **Dono** (tabela `donos`): cria prédios, escolhe a administração de cada um e entra em qualquer perfil. Só se adiciona pelo SQL Editor.
+- **ADM**, **morador**, **guardião** (piscina e sauna, só consulta) e **porteiro** (encomendas): cada conta fica ligada a um prédio só.
