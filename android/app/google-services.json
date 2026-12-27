@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "61368550723",
+    "project_id": "meu-predio-8e348",
+    "storage_bucket": "meu-predio-8e348.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:61368550723:android:89d953b858662a01dddbf6",
+        "android_client_info": {
+          "package_name": "br.com.nossopredio.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDA4MQX9pCeqSioglm5eG5vPhVQJwrwqYs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
