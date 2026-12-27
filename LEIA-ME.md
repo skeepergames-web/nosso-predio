@@ -10,7 +10,7 @@ App de condomínio para Android: morador e administração, com o mesmo banco de
 - `teste/`: simulação para testar sem Supabase (`npm ci && npm run copiar && npm run teste`, depois abra http://localhost:8787; o código de e-mail é 111222 no cadastro e 333444 na troca de senha)
 
 ## Para funcionar
-1. **Supabase:** crie um projeto e rode `banco/banco.sql` depois `banco/02-academia.sql` e `banco/03-aparelhos.sql`, uma vez cada e nessa ordem, no SQL Editor.
+1. **Supabase:** crie um projeto e rode `banco/banco.sql` depois os outros arquivos numerados da pasta `banco/`, uma vez cada e nessa ordem, no SQL Editor.
 2. **Chave:** em `www/config.js`, coloque o endereço do projeto e a chave **pública**. Nunca a secreta.
 3. **E-mail:** em Authentication, configure um SMTP próprio (Brevo, por exemplo) e, nos modelos "Confirm sign up" e "Reset password", mostre o código `{{ .Token }}`. Sem isso, os moradores não recebem os códigos. Só para os primeiros testes, dá para desligar "Confirm email".
 4. **GitHub:** envie este projeto para um repositório **privado**, no ramo `main`. Em Actions, baixe `app-para-testar` e instale no celular.
