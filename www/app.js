@@ -232,7 +232,7 @@ const carrega=async()=>{
  const{data:{session}}=await sb.auth.getSession();
  if(!session){entra({role:'novo',me:null},'');return}
  const[e,aca,cad,rsv,bol,pred]=await Promise.all([banco('estado'),banco('ver_academia'),banco('ver_cadastros'),banco('ver_reservas'),banco('ver_boletos'),banco('ver_predios')]),b=JSON.stringify([e,aca,cad,rsv,bol,pred]);if(b!==bruto||!pronto)entra({...monta(e),aca,cad,rsv,bol,pred,res:rsv?.res},b)};
-const entra=(n,b)=>{const troca=n.role!==S.role||!pronto;bruto=b;pronto=true;S={...n,tab:troca?TABS[n.role][0][0]:S.tab};draw(troca);if(S.role==='morador')chega();if(S.role==='guardiao')chegaS()};
+const entra=(n,b)=>{const troca=n.role!==S.role||!pronto;bruto=b;pronto=true;S={...n,tab:troca?TABS[n.role][0][0]:S.tab};draw(troca);if(S.role==='morador')chega();if(S.role==='guardiao')chegaS();ligaPush()};
 let vistosS=null;
 const chegaS=()=>{const l=noDiaS(),n=new Set(l.flatMap(m=>m.quem.map(q=>m.h+'|'+q.n+'|'+q.u))),novo=vistosS&&[...n].find(k=>!vistosS.has(k));vistosS=n;if(!novo)return;const[h,q,u]=novo.split('|'),p=$('push');p.dataset.v='sauna';p.innerHTML=`<small>Nosso Prédio</small><strong>Sauna marcada</strong><span>${esc(q)}, apto ${esc(u)}, das ${faixaS(+h)}. Prepare a sauna.</span>`;p.hidden=false;clearTimeout(pt);pt=setTimeout(()=>p.hidden=true,10000)};
 const tenta=async f=>{try{await f()}catch(e){toast(e.message)}};
@@ -266,7 +266,7 @@ const A={
  senha(){const e=S.me.e;abre('Redefinir senha',`<p>Vamos enviar um código para <strong>${mask(e)}</strong>.</p>`,'Enviar código',()=>A.manda(e))},
  async manda(e){const f=()=>sb.auth.resetPasswordForEmail(e),{error}=await f();if(error)return erro(error);return()=>A.codigo(e,'recovery','Digite o código',()=>A.nova(),f)},
  nova(){abre('Criar nova senha',senhaC('s1','Nova senha','new-password')+senhaC('s2','Repita a nova senha','new-password')+'<small>Use pelo menos 8 caracteres.</small>','Salvar nova senha',async()=>{const s=$('s1').value;if(s.length<8)return'A senha precisa ter pelo menos 8 caracteres.';if(s!==$('s2').value)return'As duas senhas estão diferentes.';const{error}=await sb.auth.updateUser({password:s});if(error)return error.code==='same_password'?'Use uma senha diferente da anterior.':error.code==='weak_password'?'Essa senha é fácil de adivinhar. Escolha outra.':erro(error);await carrega();toast('Senha redefinida')})},
- sair:()=>tenta(async()=>{await sb.auth.signOut({scope:'local'});fotos.clear();$('push').hidden=true;await carrega()}),
+ sair:()=>tenta(async()=>{await esquecePush();await sb.auth.signOut({scope:'local'});fotos.clear();$('push').hidden=true;await carrega()}),
  excluir(){abre('Excluir sua conta?','<p>Seu nome, e-mail e senha são apagados, e você perde o acesso ao app. Não dá para desfazer.</p>'+campo('xc','Para confirmar, escreva EXCLUIR'),'Excluir minha conta',async()=>{if(v('xc').toUpperCase()!=='EXCLUIR')return'Escreva EXCLUIR para confirmar.';await banco('excluir_minha_conta');await sb.auth.signOut({scope:'local'});await carrega();toast('Conta excluída')})},
  atualiza:()=>tenta(async()=>{await carrega();if(S.role==='novo')toast('A administração ainda não vinculou você')}),
  // Geral
@@ -469,6 +469,20 @@ Object.assign(A,{
  semx(i){const b=S.pred.sem.find(b=>b.id==i);abre('Descartar boleto?',`<p>${esc(b.t)}</p><p>Ele sai da lista e o PDF é apagado do app. O e-mail continua na caixa de entrada.</p>`,'Descartar',async()=>{await RP.manda(b.id,null);toast('Boleto descartado')})}
 });
 document.addEventListener('change',e=>{if(e.target.id==='pp')A.ppap(R.p)});
+// Avisos com o app fechado (só existe no app instalado)
+const PN=window.Capacitor?.isNativePlatform?.()?window.Capacitor.Plugins.PushNotifications:null;
+let tokenP='',pediuP=false;
+// Leva para a tela do aviso, se o perfil atual tiver essa tela
+const vaiPara=aba=>{if(S.role==='novo'||!aba)return;const p=aba==='sauna'?'piscina':aba==='portaria'&&S.role!=='morador'?'acessos':aba;if(!V[S.role][p])return;fecha();$('push').hidden=true;verP=aba==='sauna'?'Sauna':'Piscina';if(aba==='boletos')verB='Validar';S.tab=p;draw(1)};
+const ligaPush=async()=>{if(!PN||pediuP||S.role==='novo')return;pediuP=true;try{
+ if(!tokenP){await PN.createChannel({id:'avisos',name:'Avisos do condomínio',description:'Encomendas, reservas, sauna e recados',importance:5,visibility:0,vibration:true});
+  let p=await PN.checkPermissions();if(p.receive==='prompt'||p.receive==='prompt-with-rationale')p=await PN.requestPermissions();if(p.receive!=='granted')return;await PN.register()}
+ else await banco('registrar_aparelho',{p_token:tokenP})}catch(e){pediuP=false;console.warn(e)}};
+const esquecePush=async()=>{pediuP=false;if(tokenP)try{await banco('esquecer_aparelho',{p_token:tokenP});await PN.removeAllDeliveredNotifications()}catch{}};
+if(PN){PN.addListener('registration',async x=>{tokenP=x.value;try{await banco('registrar_aparelho',{p_token:tokenP})}catch{pediuP=false;tokenP=''}});
+ PN.addListener('registrationError',e=>{pediuP=false;console.warn(e)});
+ PN.addListener('pushNotificationReceived',n=>{carrega().catch(()=>{});if(S.role!=='morador'&&S.role!=='guardiao'&&n.title)toast(n.title+'. '+(n.body||''))});
+ PN.addListener('pushNotificationActionPerformed',async a=>{const aba=a.notification?.data?.aba;for(let i=0;i<40&&(!pronto||S.role==='novo');i++)await new Promise(r=>setTimeout(r,250));await carrega().catch(()=>{});vaiPara(aba)})}
 // Botão voltar do Android: fecha a janela, volta ao início e só depois sai.
 window.Capacitor?.Plugins?.App?.addListener('backButton',()=>{if(!zm.hidden)zFecha();else if(!$('veil').hidden)fecha();else if(S.tab!==TABS[S.role][0][0])A.tab(TABS[S.role][0][0]);else Capacitor.Plugins.App.exitApp()});
 noite.addEventListener('change',()=>veste());

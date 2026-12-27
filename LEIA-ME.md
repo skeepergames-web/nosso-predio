@@ -47,3 +47,9 @@ Depois, a administração dele autoriza o remetente no app. O que não disser de
 ## Quem é quem
 - **Dono** (tabela `donos`): cria prédios, escolhe a administração de cada um e entra em qualquer perfil. Só se adiciona pelo SQL Editor.
 - **ADM**, **morador**, **guardião** (consulta a piscina e prepara a sauna) e **porteiro** (encomendas, visitas e consulta de carros): cada conta fica ligada a um prédio só.
+
+## Avisos com o app fechado
+O banco põe cada aviso em `push_fila` e chama a Edge Function `avisar` (`supabase/functions/avisar`), que entrega pelo Firebase.
+1. No Firebase, crie o projeto, adicione um app Android com o pacote `br.com.nossopredio.app` e coloque o `google-services.json` em `android/app/`.
+2. Em Configurações do projeto, Contas de serviço, gere uma chave. O conteúdo vai no segredo `FCM_CONTA` da Edge Function, no Supabase. **Nunca coloque essa chave neste projeto.**
+3. A função `avisar` roda com a verificação de JWT desligada.
