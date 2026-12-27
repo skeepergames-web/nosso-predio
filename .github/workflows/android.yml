@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   montar:
     runs-on: ubuntu-latest
@@ -27,6 +27,11 @@ jobs:
         run: chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with: { name: app-para-testar, path: android/app/build/outputs/apk/debug/app-debug.apk }
+      - name: Publicar na página de downloads (só quem tem acesso ao projeto vê)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk Nosso-Predio.apk
+          gh release create teste-${{ github.run_number }} Nosso-Predio.apk --prerelease --title "App para testar ${{ github.run_number }}" --notes "Instale no Android." --target ${{ github.sha }}
       - name: Arquivo da Play Store (AAB)
         if: env.TEM_CHAVE == 'true'
         working-directory: android
@@ -39,3 +44,27 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: env.TEM_CHAVE == 'true'
         with: { name: arquivo-play-store, path: android/app/build/outputs/bundle/release/app-release.aab }
+  abrir:
+    needs: montar
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: app-para-testar }
+      - name: Ligar aceleração
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Abrir o app em um Android simulado
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: bash teste/abrir.sh
+      - name: Guardar as telas
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release upload teste-${{ github.run_number }} tela-*.png registro.txt --clobber

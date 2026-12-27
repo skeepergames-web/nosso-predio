@@ -43,7 +43,8 @@ const config=()=>{const c=cfg(),o=(k,l)=>`<div class="ops">${l.map(([x,t])=>`<bu
  <section class="item"><h3>Tamanho do texto</h3>${o('txt',[[1,'Normal'],[1.12,'Grande'],[1.25,'Maior']])}</section>
  ${adm?`<section class="item"><h3>Conta da administração</h3><p>${esc(S.me.n)}</p><small>${mask(S.me.e)}</small></section><section class="item"><h3>Senha</h3><small>Enviamos um código para o seu e-mail.</small>${B('Redefinir senha','senha','','alt')}</section>`:``}
  ${B('Voltar ao padrão','cfgr','','alt')}${B('Sair da conta','sair','','alt')}<button class="plain" data-a="excluir" style="color:var(--bad);text-align:center">Excluir minha conta</button>${B('Voltar ao início','tab','home')}</div>`};
-const veste=()=>{const c=cfg(),p=document.querySelector('.phone').style,m=$('main').style,k=COR[c.cor]||COR.azul;p.colorScheme=c.tema==='auto'?'':c.tema;p.setProperty('--blue',k[1]);p.setProperty('--link',`light-dark(${k[1]},${k[2]})`);
+const noite=matchMedia('(prefers-color-scheme: dark)');
+const veste=()=>{const c=cfg(),p=document.querySelector('.phone').style,m=$('main').style,k=COR[c.cor]||COR.azul;const no=c.tema==='dark'||c.tema==='auto'&&noite.matches;document.documentElement.classList.toggle('escuro',no);p.setProperty('--blue',k[1]);p.setProperty('--link',no?k[2]:k[1]);
  m.zoom=$('sheet').style.zoom=c.txt;m.backgroundSize='';
  if(c.fundo==='foto'&&c.foto)m.backgroundImage=`linear-gradient(color-mix(in srgb,var(--app) 78%,transparent),color-mix(in srgb,var(--app) 78%,transparent)),url("${c.foto}")`;
  else if(c.fundo==='azulejo'){const a='color-mix(in srgb,var(--blue) 9%,var(--app))';m.backgroundImage=`radial-gradient(circle at 0 0,${a} 13px,transparent 14px),radial-gradient(circle at 100% 0,${a} 13px,transparent 14px),radial-gradient(circle at 0 100%,${a} 13px,transparent 14px),radial-gradient(circle at 100% 100%,${a} 13px,transparent 14px),radial-gradient(circle,${a} 5px,transparent 6px)`;m.backgroundSize='44px 44px'}
@@ -199,6 +200,7 @@ document.addEventListener('change',async e=>{const t=e.target;if(t.type!=='file'
  foto=await reduz(t.files[0],1000);$('pv').innerHTML=`<img class="foto" src="${foto}" alt="Foto escolhida">`;$('err').textContent=''}catch{toast('Não consegui abrir essa foto. Tente outra.')}});
 // Botão voltar do Android: fecha a janela, volta ao início e só depois sai.
 window.Capacitor?.Plugins?.App?.addListener('backButton',()=>{if(!$('veil').hidden)fecha();else if(S.tab!==TABS[S.role][0][0])A.tab(TABS[S.role][0][0]);else Capacitor.Plugins.App.exitApp()});
+noite.addEventListener('change',()=>veste());
 const rotina=()=>{if(document.visibilityState==='visible'&&S.me)carrega().catch(()=>{})};
 setInterval(rotina,10000);document.addEventListener('visibilitychange',rotina);
 const comeca=()=>{$('main').innerHTML='<div class="espera" role="status">Abrindo…</div>';$('nav').hidden=true;veste();carrega().catch(e=>{$('main').innerHTML=`<div class="espera"><div style="display:grid;gap:12px;padding:24px;text-align:center"><p>${esc(e.message)}</p><button class="btn" data-a="recomeca">Tentar de novo</button></div></div>`})};
