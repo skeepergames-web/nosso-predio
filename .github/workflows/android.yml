@@ -1,0 +1,41 @@
+name: Montar app Android
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  montar:
+    runs-on: ubuntu-latest
+    env:
+      TEM_CHAVE: ${{ secrets.CHAVE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Conferir se o banco foi configurado
+        run: |
+          if grep -q COLE_AQUI www/config.js; then echo "::error::Preencha www/config.js com o endereço e a chave pública do Supabase."; exit 1; fi
+          if grep -qE "sb_secret_|service_role" www/config.js; then echo "::error::Essa é a chave secreta. Use a chave pública."; exit 1; fi
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci
+      - run: npm run android
+      - name: App para testar no celular (APK)
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: { name: app-para-testar, path: android/app/build/outputs/apk/debug/app-debug.apk }
+      - name: Arquivo da Play Store (AAB)
+        if: env.TEM_CHAVE == 'true'
+        working-directory: android
+        env:
+          CHAVE_BASE64: ${{ secrets.CHAVE_BASE64 }}
+          CHAVE_SENHA: ${{ secrets.CHAVE_SENHA }}
+          CHAVE_NOME: ${{ secrets.CHAVE_NOME }}
+          CHAVE_ARQUIVO: ${{ runner.temp }}/loja.keystore
+        run: echo "$CHAVE_BASE64" | base64 -d > "$CHAVE_ARQUIVO" && ./gradlew bundleRelease
+      - uses: actions/upload-artifact@v4
+        if: env.TEM_CHAVE == 'true'
+        with: { name: arquivo-play-store, path: android/app/build/outputs/bundle/release/app-release.aab }

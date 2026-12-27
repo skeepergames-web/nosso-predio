@@ -1,0 +1,6 @@
+{
+  "appId": "br.com.nossopredio.app",
+  "appName": "Nosso Prédio",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}
