@@ -102,7 +102,7 @@ const cRes=(r,g)=>{const mu=gratis(r),viva=r.s!=='Recusada';return`<article clas
  !g&&viva&&['cal',mu?`Cancelar agora tem multa de <strong>${reais(mu)}</strong>`:r.d>=iso(S.rsv.min)?'Cancele sem custo até '+curto(maisD(r.d,-S.rsv.min)):'Aguardando a administração. Cancelar agora não tem custo']])}
  ${!g&&viva&&!r.so?(prazoL(r)>=iso(0)?B(r.qn==null?'Enviar lista até '+curto(prazoL(r)):'Mudar lista de convidados','nlista',r.id,r.qn==null?'':'alt'):`<small>${r.qn==null?'O prazo da lista acabou. Fale com a administração.':'O prazo para mudar a lista acabou.'}</small>`):''}
  ${g&&r.qn!=null?B('Ver lista de convidados','vlista',r.id,'alt'):''}${g&&r.s==='Aguardando'?`<div class="row">${B('Aprovar','res',r.id+':Aprovada')}${B('Recusar','res',r.id+':Recusada','alt')}</div>`:''}${!g&&viva?B('Cancelar reserva','resdel',r.id,'alt'):''}</article>`};
-const cCob=(c,g)=>`<article class="item"><div class="row"><h3>${g?'Apto '+esc(c.u):c.t==='Multa'?'Multa':'Reserva'}</h3><strong>${reais(c.v)}</strong></div><small>${g&&c.t==='Multa'?'Multa. ':''}${esc(c.x)}, dia ${dt(c.d)}</small>${g?B('Já coloquei na cota','cobok',c.id,'alt'):''}</article>`;
+const cCob=(c,g)=>`<article class="item"><div class="row"><h3>${g?'Apto '+esc(c.u):c.t==='Multa'?'Multa':'Reserva'}</h3><strong>${reais(c.v)}</strong></div><small>${g&&c.t==='Multa'?'Multa. ':''}${esc(c.x)}, dia ${dt(c.d)}</small>${c.vo>c.v?`<small>Valor flexibilizado. Era <s>${reais(c.vo)}</s>${c.mo?'. Motivo: '+esc(c.mo):''}</small>`:''}${g?B('Já coloquei na cota','cobok',c.id)+B('Flexibilizar valor','flex',c.id,'alt'):''}</article>`;
 const regras=()=>{const m=S.rsv.min;return`<section class="regras"><strong>Antes de pedir, saiba</strong>${ficha([
  ['cal',`Reserve de <strong>${m} a ${S.rsv.max} dias</strong> antes.`],
  ['volta',`Cancele sem custo até <strong>${m} dias antes</strong>. Depois disso, a multa é de <strong>50% do aluguel</strong> do espaço.`],
@@ -276,6 +276,7 @@ const RS={
  async lista(r,q,n,f){await banco('enviar_lista',{p_id:r.id,p_convidados:q,p_quantidade:n,p_fotos:f});await carrega()},
  async chegou(r,n,ok){await banco('marcar_convidado',{p_id:r.id,p_posicao:n,p_chegou:ok});await carrega()},
  async valor(n,x){await banco('mudar_valor',{p_nome:n,p_valor:x});await carrega()},
+ async flex(c,n,m){await banco('flexibilizar_cobranca',{p_id:c.id,p_valor:n,p_motivo:m});await carrega()},
  async cobrada(i){await banco('marcar_cobrada',{p_id:+i});await carrega()}
 };
 let pdfjs;const abrePdf=async d=>{pdfjs??=await import('./pdf.js');pdfjs.GlobalWorkerOptions.workerSrc='./pdf.worker.js';return pdfjs.getDocument({data:d,isEvalSupported:false}).promise};
@@ -322,6 +323,8 @@ Object.assign(A,{
  async cheg(n){const r=S.res.find(r=>r.id==L.id),b=$('vb')?.value||'',ok=!r.q[n].ok;try{await RS.chegou(r,+n,ok)}catch(e){return toast(e.message)}A.pvl();if($('vb')){$('vb').value=b;A.busca()}$('vn').querySelector(`[data-v="${n}"]`)?.focus({preventScroll:true})},
  busca(){const s=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),b=s($('vb').value.trim());$('vn').querySelectorAll('button').forEach(x=>x.hidden=!s(x.querySelector('strong').textContent).includes(b))},
  nval(n){const x=[...S.rsv.espacos,...S.rsv.extras].find(x=>x.n===n);abre('Valor: '+esc(n),campo('vv','Novo valor em reais','inputmode="decimal" value="'+String(x.valor).replace('.',',')+'"')+(x.desc?`<small>Só moradores pagam ${100-x.desc}% desse valor.</small>`:''),'Salvar valor',async()=>{const p=v('vv').replace(/^R\$\s*/,'');if(!/^\d{1,5}(,\d{1,2})?$/.test(p))return'Escreva só o valor. Exemplo: 150 ou 150,50.';await RS.valor(n,+p.replace(',','.'));toast('Valor mudado')})},
+ flex(i){const c=S.rsv.cob.find(c=>c.id==i),h=c.vo||c.v;abre('Flexibilizar valor',`<p>Apto ${esc(c.u)}. ${esc(c.x)}, dia ${dt(c.d)}.</p><div class="row"><span>Valor cheio</span><strong>${reais(h)}</strong></div><div class="ops" role="group" aria-label="Opções rápidas">${[[.75,'25% a menos'],[.5,'Metade'],[0,'Perdoar']].map(([k,l])=>`<button type="button" data-a="flexq" data-v="${Math.round(h*k*100)/100}">${l}</button>`).join('')}</div>`+campo('fv','Novo valor em reais','inputmode="decimal" value="'+String(c.v).replace('.',',')+'"')+campo('fm','Motivo (opcional)')+'<small>O morador recebe um aviso com o novo valor e o motivo. Com R$ 0, a cobrança é perdoada e sai da lista.</small>','Salvar novo valor',async()=>{const p=v('fv').replace(/^R\$\s*/,'');if(!/^\d{1,5}(,\d{1,2})?$/.test(p))return'Escreva só o valor. Exemplo: 50 ou 37,50.';const n=+p.replace(',','.');if(n>h)return'O valor vai de R$ 0 até '+reais(h)+'.';if(n===+c.v)return'Esse já é o valor da cobrança.';await RS.flex(c,n,v('fm').replace(/\.+$/,''));toast(n?'Valor mudado. O morador foi avisado.':'Cobrança perdoada. O morador foi avisado.')})},
+ flexq(x){$('fv').value=x.replace('.',',');$('err').textContent='';$('sheet').querySelectorAll('[data-a=flexq]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===x))},
  async cobok(i){try{await RS.cobrada(i);draw();toast('Cobrança concluída')}catch(e){toast(e.message)}}
 });
 document.addEventListener('input',e=>{if(e.target.id==='vb')A.busca()});
