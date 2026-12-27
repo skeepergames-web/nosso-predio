@@ -22,7 +22,7 @@ App de condomínio para Android: morador e administração, com o mesmo banco de
 ```sql
 update condominios set academia_abre = 6, academia_fecha = 22, academia_vagas = 3, academia_dias = 1 where id = 1;
 update condominios set academia_aparelhos = '[{"n":"Esteira","q":2},{"n":"Bicicleta","q":1}]' where id = 1;
-update condominios set limite_dias = 90, horarios = array['10h às 16h','18h às 23h'] where id = 1;
+update condominios set limite_dias = 90 where id = 1;
 ```
 
 ## Play Store

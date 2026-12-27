@@ -2,7 +2,7 @@
 (()=>{
 'use strict';
 const sb=window.supabase.createClient(CONFIG.url,CONFIG.chave);
-let AREAS=[],TURNOS=[],LIMITE=60,S={role:'novo',tab:'conta',me:null},R={},pt,bruto='',pronto=false;
+let AREAS=[],LIMITE=60,S={role:'novo',tab:'conta',me:null},R={},pt,bruto='',pronto=false;
 // Aparência: fica guardada só neste aparelho.
 const CFG=()=>({tema:'auto',cor:'azul',fundo:'liso',txt:1,foto:''});
 let C=CFG();try{C={...C,...JSON.parse(localStorage.getItem('aparencia'))}}catch{}
@@ -24,7 +24,7 @@ const predio=()=>{let w='';for(let y=0;y<5;y++)for(let x=0;x<3;x++)w+=`<rect x="
  return`<svg viewBox="0 0 150 186" aria-hidden="true"><circle cx="122" cy="26" r="15" fill="#ffd9a8"/><path d="M0 186v-60h34v60z" fill="color-mix(in srgb,var(--blue) 85%,#fff)"/><rect x="30" y="30" width="100" height="156" fill="#f4f8ff"/><path d="M112 30h18v156h-18z" fill="#cfdefc"/><rect x="26" y="24" width="108" height="8" fill="#fff"/>${w}<rect x="64" y="172" width="30" height="14" fill="var(--blue)"/></svg>`};
 const topo=(t,p,home)=>`<header class="top ${home?'home':''}">${S.role!=='novo'&&S.tab!=='config'?`<button class="eng" data-a="tab" data-v="config" aria-label="Configurações">${ic('eng')}</button>`:''}<h2>${t}</h2><p>${p}</p>${home?predio():''}</header>`;
 const cAviso=a=>`<article class="item"><h3>${esc(a.t)}</h3><p>${esc(a.x)}</p><small>${dia(a.d)}, pela administração</small></article>`;
-const cRes=(r,g)=>`<article class="item"><div class="row"><h3>${r.a}</h3>${tag(r.s)}</div><small>${dia(r.d)}, ${r.h}${g?' · apto '+esc(r.u):''}</small>${g&&r.s==='Aguardando'?`<div class="row">${B('Aprovar','res',r.id+':Aprovada')}${B('Recusar','res',r.id+':Recusada','alt')}</div>`:''}${!g&&r.s!=='Recusada'?B('Cancelar reserva','resdel',r.id,'alt'):''}</article>`;
+const cRes=(r,g)=>`<article class="item"><div class="row"><h3>${r.a}</h3>${tag(r.s)}</div><small>${dia(r.d)}, dia inteiro${g?' · apto '+esc(r.u):''}</small>${g&&r.s==='Aguardando'?`<div class="row">${B('Aprovar','res',r.id+':Aprovada')}${B('Recusar','res',r.id+':Recusada','alt')}</div>`:''}${!g&&r.s!=='Recusada'?B('Cancelar reserva','resdel',r.id,'alt'):''}</article>`;
 const cCha=(c,g)=>`<article class="item"><div class="row"><h3>${esc(c.t)}</h3>${tag(c.s)}</div>${c.f?`<img data-foto="${esc(c.f)}" alt="Foto do problema">`:''}<small>${esc(c.l)}${g?' · apto '+esc(c.u):''}</small>${g&&c.s!=='Resolvido'?B(c.s==='Aberto'?'Começar atendimento':'Marcar como resolvido','cha',c.id,c.s==='Aberto'?'alt':''):''}</article>`;
 const cEnc=e=>`<article class="item hot"><div class="row"><div><h3>${esc(e.x)} na portaria</h3><small>${e.q}</small></div><span class="code">${e.c}</span></div><small>Mostre este código para retirar.</small></article>`;
 const cEsp=(e,g)=>`<article class="item"><div class="row"><h3>${g?'Apto '+esc(e.u):esc(e.x)}</h3>${tag(e.casa?'Interfonar':'Receber na portaria')}</div>${g?`<p>${esc(e.x)}</p>`:''}<small>${e.d<iso(0)?'Era esperada em '+dt(e.d):'Chega: '+dia(e.d)}${e.cod?'':' · sem código'}</small>${e.cod?`<div class="row"><small>Código para o entregador</small><strong style="font-size:22px;letter-spacing:.08em">${esc(e.cod)}</strong></div>`:''}${g?`<small>${e.casa?'O morador está em casa. Interfone para ele descer.':'O morador não está em casa. Receba e guarde.'}</small><div class="row">${e.casa?B('Morador retirou','eret',e.id):''}${B('Recebi e guardei','erec',e.id,e.casa?'alt':'')}</div>`:`<div class="row">${B(e.casa?'Não vou estar em casa':'Vou estar em casa','ecasa',e.id,'alt')}${B('Excluir','edel',e.id,'alt')}</div>`}</article>`;
@@ -110,7 +110,8 @@ const abre=(t,html,ok,fn)=>{volta=document.activeElement;foto='';$('toast').clas
 const campo=(id,l,h='')=>`<label for="${id}">${l}<input id="${id}" maxlength="60" autocomplete="off" ${h}></label>`;
 const sel=(id,l,o)=>`<label for="${id}">${l}<select id="${id}">${o.map(x=>Array.isArray(x)?`<option value="${x[0]}">${x[1]}</option>`:`<option>${x}</option>`).join('')}</select></label>`;
 const v=i=>$(i).value.trim(),dias=(a,b)=>Array.from({length:b-a},(_,i)=>[iso(a+i),dia(iso(a+i))]);
-const ocup=(a,d,h)=>S.res.some(o=>o.a===a&&o.d===d&&(S.diaInteiro!==false||o.h===h)&&o.s!=='Recusada');
+// Dia em que outro apartamento já reservou qualquer espaço
+const ocup=d=>S.res.some(o=>o.d===d&&o.s!=='Recusada'&&o.u!==S.me.u);
 const quando=x=>{const d=new Date(x),l=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return dia(l)+', '+hm(x)};
 const hm=x=>new Date(x).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
 // Fala com o banco. Os erros chegam prontos para mostrar à pessoa.
@@ -118,8 +119,8 @@ const erro=e=>{const m=e?.message||'';if(/fetch|network|load failed/i.test(m)||e
 const banco=async(f,a={})=>{const{data,error}=await sb.rpc(f,a);if(error)throw Error(erro(error));return data};
 const monta=e=>{
  if(e.papel==='novo')return{role:'novo',me:e.me};
- AREAS=e.espacos;TURNOS=e.horarios;LIMITE=e.limite;
- return{role:e.papel==='adm'?'sindico':'morador',me:e.me,avisos:e.avisos,res:e.res,diaInteiro:e.dia_inteiro,esp:e.esp,apts:e.apts.sort((a,b)=>a.u.localeCompare(b.u,'pt-BR',{numeric:true})),
+ AREAS=e.espacos;LIMITE=e.limite;
+ return{role:e.papel==='adm'?'sindico':'morador',me:e.me,avisos:e.avisos,res:e.res,esp:e.esp,apts:e.apts.sort((a,b)=>a.u.localeCompare(b.u,'pt-BR',{numeric:true})),
   enc:e.enc.map(x=>({...x,q:quando(x.q)})),not:e.not.map(x=>({...x,q:quando(x.q)})),cha:e.cha,
   vis:e.vis.map(x=>({...x,s:x.saiu_em?'Saiu':x.entrou_em?'Entrou':'Esperado',q:x.saiu_em?'saiu às '+hm(x.saiu_em):x.entrou_em?'entrou às '+hm(x.entrou_em):''})),
   pis:e.pis.flatMap(k=>[...(k.pedido?[{...k,s:k.pedido}]:[]),...(k.d?[{...k,s:'Aprovada',f:null}]:[])])}};
@@ -170,15 +171,14 @@ const A={
  quem(){if($('po'))$('po').hidden=!!$('pq').value},
  ate(){if($('ate'))$('ate').innerHTML=!$('pd').value?'':+$('pm').value?'Vale até <strong>'+dt(soma($('pd').value,+$('pm').value))+'</strong>':'A administração vai definir o prazo.'},
  // Morador
- nres(){if(!livres().length){S.tab='reservas';draw(1);return toast('Você já reservou todos os espaços')}R={a:livres()[0],d:'',h:'',m:iso(1).slice(0,7)};abre('Reservar espaço','<div id="cal" style="display:grid;gap:14px"></div>','Pedir reserva',async()=>{if(!R.d)return'Escolha um dia no calendário.';if(!R.h)return'Escolha um horário.';await banco('reservar',{p_espaco:R.a,p_dia:R.d,p_horario:R.h});S.tab='reservas';await carrega();toast('Pedido enviado à administração')});A.cal();$('cal').querySelector('button').focus()},
- cal(k){const[y,m]=R.m.split('-').map(Number),n=new Date(y,m,0).getDate(),v0=new Date(y,m-1,1).getDay(),a=iso(1),z=iso(LIMITE),q=(t,x,on,dis)=>`<button type="button" data-a="${t}" data-v="${x}" aria-pressed="${on}" ${dis?'disabled':''}>${x}</button>`;let c='';
-  for(let i=1;i<=n;i++){const d=R.m+'-'+String(i).padStart(2,'0'),o=TURNOS.filter(h=>ocup(R.a,d,h)).length,f=d<a||d>z,ch=!f&&o===TURNOS.length;c+=`<button type="button" data-a="cdia" data-v="${d}" aria-pressed="${d===R.d}" ${f||ch?'disabled':''} ${ch?'class="cheio"':''} ${i===1?`style="grid-column-start:${v0+1}"`:''} aria-label="${i}${ch?', já reservado':!f&&o?', um horário reservado':''}">${i}${!f&&o&&!ch?'<i></i>':''}</button>`}
-  $('cal').innerHTML=`<div class="ops">${AREAS.map(x=>q('carea',x,x===R.a,minhaR(x))).join('')}</div><div class="mes"><button type="button" data-a="cmes" data-v="-1" aria-label="Mês anterior" ${R.m<=a.slice(0,7)?'disabled':''}>${ic('esq')}</button><span role="status">${new Date(y,m-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</span><button type="button" data-a="cmes" data-v="1" aria-label="Próximo mês" ${R.m>=z.slice(0,7)?'disabled':''}>${ic('dir')}</button></div><div class="dias">${['D','S','T','Q','Q','S','S'].map(x=>`<span aria-hidden="true">${x}</span>`).join('')}${c}</div><small>${S.diaInteiro===false?'Ponto laranja: um horário já reservado. Riscado: dia cheio.':'Riscado: alguém já reservou esse dia.'}${livres().length<AREAS.length?' Você pode ter uma reserva de cada espaço.':''}</small>${R.d?`<strong>${dia(R.d)}: escolha o horário</strong><div class="ops">${TURNOS.map(h=>q('chora',h,h===R.h,ocup(R.a,R.d,h))).join('')}</div>`:''}`;
+ nres(){if(!livres().length){S.tab='reservas';draw(1);return toast('Você já reservou todos os espaços')}R={a:livres().length===1?livres():[],d:'',m:iso(1).slice(0,7)};abre('Reservar espaço','<div id="cal" style="display:grid;gap:14px"></div>','Pedir reserva',async()=>{if(!R.a.length)return'Escolha o que você quer reservar.';if(!R.d)return'Escolha um dia no calendário.';await banco('reservar',{p_espacos:R.a,p_dia:R.d});S.tab='reservas';await carrega();toast('Pedido enviado à administração')});A.cal();$('cal').querySelector('button').focus()},
+ cal(k){const[y,m]=R.m.split('-').map(Number),n=new Date(y,m,0).getDate(),v0=new Date(y,m-1,1).getDay(),a=iso(1),z=iso(LIMITE),meus=AREAS.map(minhaR).filter(Boolean);let c='';
+  for(let i=1;i<=n;i++){const d=R.m+'-'+String(i).padStart(2,'0'),f=d<a||d>z,x=!f&&ocup(d),eu=meus.find(r=>r.d===d);c+=`<button type="button" data-a="cdia" data-v="${d}" aria-pressed="${d===R.d}" ${f||x?'disabled':''} ${x?'class="cheio"':''} ${i===1?`style="grid-column-start:${v0+1}"`:''} aria-label="${i}${x?', já reservado':eu?', sua reserva: '+esc(eu.a):''}">${i}${eu?'<i></i>':''}</button>`}
+  $('cal').innerHTML=`<strong>O que você quer reservar?</strong><div class="ops">${AREAS.map(x=>{const t=minhaR(x);return`<button type="button" data-a="carea" data-v="${esc(x)}" aria-pressed="${R.a.includes(x)}" ${t?'disabled':''}>${esc(x)}</button>`}).join('')}</div>${livres().length>1?'<small>Você pode escolher os dois.</small>':''}<div class="mes"><button type="button" data-a="cmes" data-v="-1" aria-label="Mês anterior" ${R.m<=a.slice(0,7)?'disabled':''}>${ic('esq')}</button><span role="status">${new Date(y,m-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</span><button type="button" data-a="cmes" data-v="1" aria-label="Próximo mês" ${R.m>=z.slice(0,7)?'disabled':''}>${ic('dir')}</button></div><div class="dias">${['D','S','T','Q','Q','S','S'].map(x=>`<span aria-hidden="true">${x}</span>`).join('')}${c}</div><small>Riscado: outra pessoa já reservou esse dia.${meus.length?' Ponto laranja: dia da sua outra reserva.':''} A reserva vale o dia inteiro.</small>`;
   $('err').textContent='';if(k)$('cal').querySelector(k)?.focus()},
- carea(x){R.a=x;if(R.d&&TURNOS.every(h=>ocup(x,R.d,h)))R.d='';if(!R.d||ocup(x,R.d,R.h))R.h='';A.cal(`[data-v="${x}"]`)},
+ carea(x){R.a=R.a.includes(x)?R.a.filter(y=>y!==x):[...R.a,x];A.cal(`[data-a=carea][data-v="${x}"]`)},
  cmes(n){const[y,m]=R.m.split('-').map(Number),d=new Date(y,m-1+ +n,1);R.m=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');A.cal(`[data-a=cmes][data-v="${n}"]:enabled,[data-a=cmes]:enabled`)},
- cdia(d){R.d=d;const l=TURNOS.filter(h=>!ocup(R.a,d,h));if(!l.includes(R.h))R.h=l.length===1?l[0]:'';A.cal(`[data-v="${d}"]`);$('cal').lastElementChild.scrollIntoView({block:'nearest'})},
- chora(h){R.h=h;A.cal(`[data-v="${h}"]`)},
+ cdia(d){R.d=d;A.cal(`[data-v="${d}"]`)},
  resdel:i=>faz('cancelar_reserva',{p_id:i},'Reserva cancelada'),
  nvis(){abre('Liberar visita',campo('vn','Nome de quem vem')+sel('vt','Tipo',['Visita','Diarista','Prestador de serviço','Entrega'])+sel('vd','Dia',dias(0,31)),'Liberar entrada',async()=>{await banco('liberar_visita',{p_nome:v('vn'),p_tipo:v('vt'),p_dia:v('vd')});S.tab='portaria';await carrega();toast('Liberado. A portaria já vê o nome.')})},
  ncha(){abre('Abrir chamado',campo('ct','O que aconteceu?')+campo('cl','Onde?')+picks('ca','cb')+'<small>A foto é opcional.</small>','Enviar à administração',async()=>{await banco('abrir_chamado',{p_titulo:v('ct'),p_lugar:v('cl'),p_foto:foto});S.tab='chamados';await carrega();toast('Chamado enviado')})},
