@@ -8,13 +8,13 @@ const CFG=()=>({tema:'auto',cor:'azul',fundo:'liso',txt:1,foto:''});
 let C=CFG();try{C={...C,...JSON.parse(localStorage.getItem('aparencia'))}}catch{}
 const cfg=()=>C,guardaCfg=()=>{try{localStorage.setItem('aparencia',JSON.stringify(C))}catch{}};
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const P={home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',cal:'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4',box:'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10',tool:'M14 6a4 4 0 0 1 6-1l-3 3 1 2 3-1a5 5 0 0 1-7 4l-7 8-3-3 8-7a5 5 0 0 1 2-5z',bell:'M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 22h4',agua:'M2 7c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 13c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 19c2-2 4-2 6 0s4 2 6 0 4-2 6 0',cam:'M3 7h4l2-3h6l2 3h4v13H3zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',gal:'M3 4h18v16H3zM3 16l5-5 5 5 3-3 5 5M16 9h.01',esq:'M15 5l-7 7 7 7',dir:'M9 5l7 7-7 7',eng:'M4 7h9M17 7h3M4 17h3M11 17h9M15 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM9 14a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',mail:'M3 5h18v14H3zM3 6l9 7 9-7',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-5 4-7 8-7s8 2 8 7'};
+const P={home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',cal:'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4',box:'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10',tool:'M14 6a4 4 0 0 1 6-1l-3 3 1 2 3-1a5 5 0 0 1-7 4l-7 8-3-3 8-7a5 5 0 0 1 2-5z',bell:'M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 22h4',agua:'M2 7c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 13c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 19c2-2 4-2 6 0s4 2 6 0 4-2 6 0',cam:'M3 7h4l2-3h6l2 3h4v13H3zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',gal:'M3 4h18v16H3zM3 16l5-5 5 5 3-3 5 5M16 9h.01',esq:'M15 5l-7 7 7 7',dir:'M9 5l7 7-7 7',eng:'M4 7h9M17 7h3M4 17h3M11 17h9M15 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM9 14a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',peso:'M7 6v12M4 8.5v7M1.5 11v2M17 6v12M20 8.5v7M22.5 11v2M7 12h10',mail:'M3 5h18v14H3zM3 6l9 7 9-7',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-5 4-7 8-7s8 2 8 7'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 const iso=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dia=s=>{if(s===iso(0))return'Hoje';if(s===iso(1))return'Amanhã';const[y,m,d]=s.split('-');return new Date(y,m-1,d).toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'})};
 const hora=()=>new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-const TABS={novo:[['conta','Conta','user']],morador:[['home','Início','home'],['reservas','Reservas','cal'],['portaria','Acessos','box'],['chamados','Chamados','tool'],['piscina','Piscina','agua']],
- sindico:[['home','Início','home'],['reservas','Reservas','cal'],['chamados','Chamados','tool'],['acessos','Acessos','box'],['piscina','Piscina','agua']]};
+const TABS={novo:[['conta','Conta','user']],morador:[['home','Início','home'],['reservas','Reservas','cal'],['portaria','Acessos','box'],['chamados','Chamados','tool'],['piscina','Piscina','agua'],['academia','Academia','peso']],
+ sindico:[['home','Início','home'],['reservas','Reservas','cal'],['chamados','Chamados','tool'],['acessos','Acessos','box'],['piscina','Piscina','agua'],['academia','Academia','peso']]};
 const COR={azul:['Azul','#1746a2','#9dbdff'],verde:['Verde','#0f6047','#8fd8bd'],roxo:['Roxo','#5b3a9e','#cdb8ff'],vinho:['Vinho','#8a2342','#ffb1c4'],grafite:['Grafite','#2e3440','#c5cedd']};
 const tag=s=>`<span class="tag ${/Aprovada|Válida|Resolvido|Entrou|Entregue/.test(s)?'ok':/Recusad|Vencida/.test(s)?'bad':''}">${s}</span>`;
 const vazio=t=>`<p class="empty">${t}</p>`;
@@ -49,6 +49,15 @@ const veste=()=>{const c=cfg(),p=document.querySelector('.phone').style,m=$('mai
  if(c.fundo==='foto'&&c.foto)m.backgroundImage=`linear-gradient(color-mix(in srgb,var(--app) 78%,transparent),color-mix(in srgb,var(--app) 78%,transparent)),url("${c.foto}")`;
  else if(c.fundo==='azulejo'){const a='color-mix(in srgb,var(--blue) 9%,var(--app))';m.backgroundImage=`radial-gradient(circle at 0 0,${a} 13px,transparent 14px),radial-gradient(circle at 100% 0,${a} 13px,transparent 14px),radial-gradient(circle at 0 100%,${a} 13px,transparent 14px),radial-gradient(circle at 100% 100%,${a} 13px,transparent 14px),radial-gradient(circle,${a} 5px,transparent 6px)`;m.backgroundSize='44px 44px'}
  else m.backgroundImage=''};
+// Academia: uma hora por dia para cada pessoa
+let diaA='';
+const diasA=()=>Array.from({length:S.aca.dias},(_,i)=>iso(i));
+const noDia=()=>{if(!diasA().includes(diaA))diaA=iso(0);return S.aca.marcados.filter(m=>m.d===diaA)};
+const faixa=h=>h+'h às '+(h+1)+'h';
+const chipsA=()=>`<div class="diasa" role="group" aria-label="Dia">${diasA().map(d=>{const[y,m,x]=d.split('-');return`<button data-a="adia" data-v="${d}" aria-pressed="${d===diaA}"><small>${d===iso(0)?'Hoje':new Date(y,m-1,x).toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')}</small>${+x}</button>`}).join('')}</div>`;
+const horasA=()=>Array.from({length:S.aca.fecha-S.aca.abre},(_,i)=>S.aca.abre+i).filter(h=>diaA!==iso(0)||h>=new Date().getHours());
+const academiaM=()=>{const l=noDia(),meu=l.find(m=>m.meu),hs=horasA();return topo('Academia','Marque sua hora de treinar')+`<div class="pad">${chipsA()}${meu?`<article class="item card"><small>${dia(diaA)}, seu horário</small><span class="num">${faixa(meu.h)}</span>${B('Desmarcar','ades','','alt')}</article>`:''}<h2>${meu?'Trocar de horário':'Escolha um horário'}</h2>${hs.length?`<div class="horas">${hs.map(h=>{const m=l.find(m=>m.h===h),r=S.aca.vagas-(m?.n||0),eu=meu?.h===h;return`<button data-a="ahora" data-v="${h}" aria-pressed="${eu}" ${eu||r<1?'disabled':''} class="${r<1&&!eu?'cheio':''}"><strong>${h}h</strong><small>${eu?'Marcado':r<1?'Cheio':r===1?'1 vaga':r+' vagas'}</small></button>`}).join('')}</div>`:vazio('A academia já fechou hoje. Escolha outro dia.')}<small>Cada pessoa marca 1 hora por dia. Até ${S.aca.vagas} pessoas por horário.</small></div>`};
+const academiaA=()=>{const l=noDia();return topo('Academia','Quem marcou horário')+`<div class="pad">${chipsA()}${lista(l,m=>`<article class="item"><div class="row"><h3>${faixa(m.h)}</h3>${tag(m.n+' de '+S.aca.vagas)}</div>${m.quem.map(q=>`<div class="row"><span>${esc(q.n)}</span><small>apto ${esc(q.u)}</small></div>`).join('')}</article>`,'Ninguém marcou para este dia.')}<small>Aberta das ${S.aca.abre}h às ${S.aca.fecha}h.</small></div>`};
 const cena=()=>{let j='',f='';
  for(let y=0;y<8;y++){const Y=128+y*35;if(y<7)for(let x=0;x<3;x++){const n=(x*5+y*3)%7,l=n<3;j+=`<rect x="${128+x*42}" y="${Y}" width="28" height="22" rx="2" fill="${l?'#ffc46b':'color-mix(in srgb,var(--blue) 72%,#0a1024)'}" ${n===1?`class="luz" style="animation-delay:-${y}s"`:''}/>`}if(y<7)j+=`<path d="M122 ${Y+25}h130v5h-130z" fill="#dfe8fb"/><path d="M122 ${Y+30}h130v2h-130z" fill="#b9caef"/>`;j+=`<path d="M264 ${Y+3}h20v16h-20z" fill="${y%2?'#ffb457':'#7f9ad6'}"/>`}
  for(let y=0;y<6;y++)for(let x=0;x<4;x++)f+=`<rect x="${312+x*20}" y="${222+y*30}" width="10" height="15" rx="1.5" fill="${(x+y*2)%5<2?'#ffd08a':'#ffffff30'}"/>`;
@@ -67,6 +76,7 @@ const V={
   if(S.me)return topo('Conta criada','Falta vincular o apartamento',1)+`<div class="pad"><article class="item"><div class="row"><h3>${esc(S.me.n)}</h3>${tag('Sem apartamento')}</div><p>${esc(S.me.e)}</p><small>Passe este e-mail para a administração. Quando ela vincular você, o app abre sozinho.</small></article>${B('Verificar agora','atualiza')}${B('Sair','sair','','alt')}<button class="plain" data-a="excluir" style="color:var(--bad);text-align:center">Excluir minha conta</button></div>`;
   return `<div class="entrada">${cena()}<section class="boas"><h2>Nosso Prédio</h2><p>Reservas, encomendas, visitas e avisos do seu condomínio num só lugar.</p>${B('Entrar','login')}${B('Cadastrar-se','cria','','alt')}<small>Depois do cadastro, a administração vincula você ao seu apartamento.</small></section></div>`}},
  morador:{
+  academia:academiaM,
   config,
   piscina(){return topo('Piscina','Carteirinhas do apartamento')+`<div class="pad">${B('Enviar novo atestado','npis')}${lista(S.pis.filter(p=>p.u===S.me.u),p=>cPis(p),'Nenhuma carteirinha ainda.')}<small>Mostre o número na entrada da piscina.</small></div>`},
   home(){const e=S.enc.filter(x=>x.u===S.me.u&&!x.ok);return topo('Oi, '+esc(S.me.n.split(' ')[0]),'Apartamento '+esc(S.me.u),1)+`<div class="pad">${novas().slice(0,1).map(cNota).join('')}${e.map(cEnc).join('')}<h2>O que você precisa?</h2><div class="grid">${[['cal','Reservar espaço','nres'],['user','Liberar visita','nvis'],['tool','Abrir chamado','ncha'],['bell','Ver avisos','tab','avisos']].map(x=>`<button class="act" data-a="${x[2]}" data-v="${x[3]||''}">${ic(x[0])}${x[1]}${x[3]&&badge('avisos')+novas().length?` (${badge('avisos')+novas().length})`:''}</button>`).join('')}</div><h2>Último aviso</h2>${lista(S.avisos.slice(0,1),cAviso,'Nenhum aviso por enquanto.')}</div>`},
@@ -75,6 +85,7 @@ const V={
   chamados(){return topo('Chamados','Avise a administração de um problema')+`<div class="pad">${B('Abrir chamado','ncha')}${lista(S.cha.filter(c=>c.u===S.me.u),c=>cCha(c),'Você não abriu nenhum chamado.')}</div>`},
   avisos(){return topo('Avisos','Recados da administração')+`<div class="pad"><h2>Para você</h2>${lista(minhas(),cNota,'As respostas da administração aparecem aqui.')}<h2>Do prédio</h2>${lista(S.avisos,cAviso,'Nenhum aviso.')}${B('Voltar ao início','tab','home','alt')}</div>`}},
  sindico:{
+  academia:academiaA,
   config,
   moradores(){return topo('Moradores','Apartamentos e acessos')+`<div class="pad">${B('Adicionar morador','addm')}${B('Adicionar apartamento','napt','','alt')}<h2>Apartamentos</h2>${lista(S.apts,a=>`<article class="item"><h3>${esc(a.u)}</h3>${a.m.map(m=>`<div class="row"><div style="flex:1"><p>${esc(m.n)}</p><small>${esc(m.e)}</small></div>${B('Remover','mrem',m.id,'alt')}</div>`).join('')||'<small>Sem morador vinculado</small>'}${B('Adicionar morador aqui','addm',a.id,'alt')}</article>`,'Nenhum apartamento ainda. Comece adicionando o primeiro.')}${B('Voltar ao início','tab','home','alt')}</div>`},
   piscina(){const a=S.pis.filter(p=>p.s==='Em análise'),o=S.pis.filter(p=>p.s==='Aprovada');return topo('Piscina','Atestados e carteirinhas')+`<div class="pad">${B('Conferir carteirinha','pver')}<h2>Atestados para conferir</h2>${lista(a,p=>cPis(p,1),'Nenhum atestado esperando.')}<h2>Carteirinhas</h2>${lista(o,p=>cPis(p,1),'Nenhuma carteirinha liberada.')}</div>`},
@@ -109,7 +120,7 @@ const monta=e=>{
 const carrega=async()=>{
  const{data:{session}}=await sb.auth.getSession();
  if(!session){entra({role:'novo',me:null},'');return}
- const e=await banco('estado'),b=JSON.stringify(e);if(b!==bruto||!pronto)entra(monta(e),b)};
+ const[e,aca]=await Promise.all([banco('estado'),banco('ver_academia')]),b=JSON.stringify([e,aca]);if(b!==bruto||!pronto)entra({...monta(e),aca},b)};
 const entra=(n,b)=>{const troca=n.role!==S.role||!pronto;bruto=b;pronto=true;S={...n,tab:troca?TABS[n.role][0][0]:S.tab};draw(troca);if(S.role==='morador')chega()};
 const tenta=async f=>{try{await f()}catch(e){toast(e.message)}};
 const faz=(f,a,msg)=>tenta(async()=>{await banco(f,a);await carrega();toast(msg)});
@@ -171,6 +182,9 @@ const A={
  npis(i){const g=[...new Map(S.pis.map(p=>[p.id,p])).values()].filter(p=>p.pedido!=='Em análise');
   abre('Enviar atestado médico',sel('pq','De quem é o atestado?',[...g.map(p=>[p.id,esc(p.x)]),['','Outra pessoa']])+`<div id="po">${campo('pn','Nome da pessoa')}</div>`+picks('pa','pb')+`<label for="pd">Data do atestado<input id="pd" type="date" max="${iso(0)}"></label>`+sel('pm','Validade escrita no atestado',[...VAL,[0,'Não está escrita']])+'<p id="ate" role="status"></p><small>Só a administração vê a foto. Ela é apagada depois da conferência.</small>','Enviar à administração',async()=>{const k=v('pq');if(!k&&!v('pn'))return'Escreva o nome da pessoa.';if(!foto)return'Tire uma foto ou escolha uma da galeria.';if(!v('pd'))return'Escolha a data do atestado.';await banco('enviar_atestado',{p_carteirinha:k?+k:null,p_nome:v('pn'),p_data:v('pd'),p_meses:+v('pm'),p_foto:foto});S.tab='piscina';await carrega();toast('Atestado enviado à administração')});
   if(i)$('pq').value=i;$('pm').value='6';A.quem()},
+ adia(d){diaA=d;draw();$('main').querySelector(`[data-v="${d}"]`)?.focus({preventScroll:true})},
+ ahora(h){const t=noDia().some(m=>m.meu);return faz('marcar_academia',{p_dia:diaA,p_hora:+h},(t?'Trocado para ':'Marcado: ')+dia(diaA).toLowerCase()+', '+faixa(+h))},
+ ades:()=>faz('desmarcar_academia',{p_dia:diaA},'Horário desmarcado'),
  // Administração
  res(x){const[i,s]=x.split(':'),k=s==='Aprovada';return faz('responder_reserva',{p_id:i,p_aprovar:k},'Reserva '+s.toLowerCase()+'. O morador foi avisado.')},
  cha:i=>faz('avancar_chamado',{p_id:i},'Pronto. O morador foi avisado.'),
