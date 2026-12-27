@@ -46,4 +46,4 @@ Depois, a administração dele autoriza o remetente no app. O que não disser de
 
 ## Quem é quem
 - **Dono** (tabela `donos`): cria prédios, escolhe a administração de cada um e entra em qualquer perfil. Só se adiciona pelo SQL Editor.
-- **ADM**, **morador**, **guardião** (piscina e sauna, só consulta) e **porteiro** (encomendas): cada conta fica ligada a um prédio só.
+- **ADM**, **morador**, **guardião** (consulta a piscina e prepara a sauna) e **porteiro** (encomendas, visitas e consulta de carros): cada conta fica ligada a um prédio só.
