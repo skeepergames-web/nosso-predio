@@ -7,7 +7,7 @@ const g={},soma=(k,r)=>{(g[k]??={n:0,sozinho:0,sugeriu:0,manual:0,ERRO:0}).n++;g
 const lim=t=>String(t).normalize('NFD').replace(/[^A-Za-z]/g,'').toLowerCase();
 for(const c of L){if(!c.l){sem++;continue}const r=deQuem(ordenaE({linhas:c.l,pos:c.p}),c.c,{apts}),x=r.opcoes[0]?.a.u,pos=r.opcoes.some(o=>o.a.u===(c.quer||c.dono));
  const q=r.certo?(x===c.quer?'sozinho':'ERRO'):(c.quer||c.dono)?(pos?'sugeriu':'manual'):'manual';
- soma('TOTAL',q);soma('  '+c.t,q);soma('  foto '+c.foto,q);if(c.loja==='mao')soma('  sem código/à mão',q);
+ soma('TOTAL',q);soma('  '+c.t,q);soma('  foto '+c.foto,q);if(c.loja==='mao')soma('  sem código/à mão',q);if(c.s>60)soma('  modelo '+c.loja,q);
  if(c.cod){rn++;if(r.rastreio===c.cod)rs++;else if(r.rastreio){re++;if(v)console.log('CÓDIGO',c.cod,r.rastreio,c.c)}}if(lim(r.nome).includes(lim(c.nome.split(' ')[0])))ns++;
  if(q==='ERRO'||(v&&c.quer&&q!=='sozinho'))console.log(q,`[${c.s}/${c.i}]`,c.t,'| etiqueta:',c.nome,c.u,'| quer',c.quer,'| deu',r.opcoes.map(o=>o.a.u+':'+o.p+(o.nome?' '+o.nome:'')).join(' / '),v?'\n     '+c.l.join(' ¦ '):'')}
 console.log('grupo'.padEnd(30),'n   acertou sozinho | sugeriu a certa | porteiro digita | ERROU com certeza');

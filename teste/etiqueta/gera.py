@@ -4,7 +4,7 @@ import sys,os,json,random,glob,math,unicodedata
 from PIL import Image,ImageDraw,ImageFont,ImageFilter,ImageEnhance,ImageChops
 import barcode; from barcode.writer import ImageWriter
 import qrcode
-sem,N,D=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3];F4='final4' in sys.argv;F3='final3' in sys.argv or F4;FINAL='final' in sys.argv or F3;os.makedirs(D,exist_ok=True);R=random.Random(sem)
+sem,N,D=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3];REAL='real' in sys.argv;F4='final4' in sys.argv;F3='final3' in sys.argv or F4;FINAL='final' in sys.argv or F3;os.makedirs(D,exist_ok=True);R=random.Random(sem)
 fs=glob.glob('/usr/share/fonts/**/*.[to]tf',recursive=True)
 def fam(reg,bold):
     a=[f for f in fs if os.path.basename(f).lower()==reg.lower()];b=[f for f in fs if os.path.basename(f).lower()==bold.lower()];return(a[0],b[0]) if a and b else None
@@ -138,6 +138,10 @@ for i in range(N):
     if t=='sem cadastro e sem apto' or t=='não é deste prédio':
         while existe(n):n=nome(R)
     if t=='morador sem apto' and len(donos(n))>1:quer=None
-    cod=codigo(j);im,niv=foto(etiqueta(j,jeito(n),ende(u,rua,num),cod));im.save(f'{D}/{i:03d}.jpg',quality=R.choice([70,80,88]))
+    if REAL:
+        from reais import real
+        j=R.choice(['ml','ml','ml','shopee','shopee','shopee','correios','correios','formulario','loja']);cod=codigo({'formulario':'mao','loja':'jadlog'}.get(j,j));im,niv=foto(real(j,jeito(n),u,rua,num,cod,globals()))
+    else:cod=codigo(j);im,niv=foto(etiqueta(j,jeito(n),ende(u,rua,num),cod))
+    im.save(f'{D}/{i:03d}.jpg',quality=R.choice([70,80,88]))
     casos.append({'i':i,'t':t,'quer':quer,'dono':a['u'] if t!='sem cadastro e sem apto' and t!='não é deste prédio' else None,'nome':n,'u':u,'cod':cod,'loja':j,'foto':niv})
 json.dump(casos,open(D+'/casos.json','w'),ensure_ascii=False)
