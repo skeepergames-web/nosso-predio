@@ -1,0 +1,48 @@
+name: Treinar leitor
+on:
+  workflow_dispatch:
+    inputs:
+      lotes: { description: "semente:quantas:tipo separados por vírgula", default: "11:200:,12:200:,21:200:final" }
+permissions:
+  contents: write
+jobs:
+  plano:
+    runs-on: ubuntu-latest
+    outputs: { m: "${{ steps.x.outputs.m }}" }
+    steps:
+      - id: x
+        env: { L: "${{ inputs.lotes }}", GH_TOKEN: "${{ github.token }}" }
+        run: |
+          echo "m=$(python3 -c "import json,os;print(json.dumps(os.environ['L'].split(',')))")" >> $GITHUB_OUTPUT
+          gh release create treino-${{ github.run_number }} -R ${{ github.repository }} --prerelease --title "Medição do leitor ${{ github.run_number }}" --notes "Etiquetas inventadas e o que o leitor leu. Não é o app."
+  ler:
+    needs: plano
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { lote: "${{ fromJSON(needs.plano.outputs.m) }}" } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Gerar etiquetas
+        env: { LOTE: "${{ matrix.lote }}" }
+        run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq fonts-dejavu fonts-liberation fonts-roboto fonts-open-sans; for f in fonts-liberation-sans-narrow fonts-comic-neue fonts-humor-sans fonts-dkg-handwriting fonts-dejavu-extra fonts-roboto-unhinted; do sudo apt-get install -y -qq $f || true; done
+          pip install -q --break-system-packages pillow python-barcode qrcode
+          IFS=: read S N T <<< "$LOTE"; python3 teste/etiqueta/gera.py $S $N lote $T
+          curl -sL -o app-debug.apk https://github.com/${{ github.repository }}/releases/latest/download/Nosso-Predio.apk
+          echo "S=$S" >> $GITHUB_ENV
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: bash teste/treino.sh
+      - if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cp lote/lido.json lido-$S.json; cp lote/predio.json predio.json; (cd lote; zip -q ../fotos-$S.zip *.jpg)
+          gh release upload treino-${{ github.run_number }} lido-$S.json fotos-$S.zip predio.json --clobber
