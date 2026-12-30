@@ -10,7 +10,7 @@ jobs:
   prova:
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    env: { GH_TOKEN: "${{ github.token }}", T: "prova-${{ github.run_number }}", R: "${{ github.repository }}" }
+    env: { GH_TOKEN: "${{ github.token }}", N: "${{ github.run_number }}", R: "${{ github.repository }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,8 +20,9 @@ jobs:
         run: |
           mkdir -p $RUNNER_TEMP/k lote; cd $RUNNER_TEMP/k; echo "$CHAVE" | base64 -d > quem.pem
           openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out eu.key 2>/dev/null; openssl pkey -in eu.key -pubout -out chave.pem
-          gh release create $T chave.pem -R $R --prerelease --title "Prova do leitor" --notes "Arquivos criptografados e temporários."
-          for i in $(seq 80); do git clone -q --depth 1 -b $T https://github.com/$R vem 2>/dev/null && break; sleep 5; done; mv vem/lote.enc vem/lote.key .
+          cd $RUNNER_TEMP/k; U=https://x-access-token:$GH_TOKEN@github.com/$R; git config --global user.name teste; git config --global user.email teste@example.com
+          mkdir c; cp chave.pem c; (cd c; git init -q -b chave-$N; git add .; git commit -qm temporario; git push -q $U chave-$N)
+          for i in $(seq 80); do git clone -q --depth 1 -b fotos-$N https://github.com/$R vem 2>/dev/null && break; sleep 5; done; mv vem/lote.enc vem/lote.key .
           openssl pkeyutl -decrypt -inkey eu.key -pkeyopt rsa_padding_mode:oaep -in lote.key -out s; openssl enc -d -aes-256-cbc -pbkdf2 -pass file:s -in lote.enc | tar xz -C $GITHUB_WORKSPACE/lote
           curl -sL -o $GITHUB_WORKSPACE/app-debug.apk https://github.com/$R/releases/latest/download/Nosso-Predio.apk
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -31,4 +32,4 @@ jobs:
       - if: always()
         run: |
           cd $RUNNER_TEMP/k; openssl rand -hex 32 > r; openssl enc -aes-256-cbc -pbkdf2 -pass file:r -in $GITHUB_WORKSPACE/lote/lido.json -out lido.enc; openssl pkeyutl -encrypt -pubin -inkey quem.pem -pkeyopt rsa_padding_mode:oaep -in r -out lido.key
-          gh release upload $T lido.enc lido.key -R $R --clobber
+          mkdir n; cp lido.enc lido.key n; cd n; git init -q -b nota-$N; git add .; git commit -qm temporario; git push -q https://x-access-token:$GH_TOKEN@github.com/$R nota-$N
