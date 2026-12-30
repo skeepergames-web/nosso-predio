@@ -14,6 +14,7 @@ toca "Entrar"; sleep 3; adb exec-out screencap -p > tela-2.png
 adb shell input text "ninguem@exemplo.com"; adb shell input keyevent 61; adb shell input text "inventada1"; adb shell input keyevent 66
 sleep 6; adb exec-out screencap -p > tela-3.png
 adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 2; adb exec-out screencap -p > tela-4.png
+adb shell am start -W -n $P/.MainActivity; sleep 6; node teste/etiqueta.mjs || echo 'nao rodou' >> leitor.txt
 adb shell dumpsys webviewupdate | grep -i "current webview" > registro.txt
 adb logcat -d | grep -iE "Capacitor|chromium|FATAL|AndroidRuntime" | tail -80 >> registro.txt
 adb shell pidof $P
