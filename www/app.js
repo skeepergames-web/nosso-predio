@@ -499,11 +499,11 @@ const ordenaE=r=>{const L=r.linhas||[],P=r.pos;if(!P||P.length!==L.length||L.len
  for(const i of it){const u=fil.find(f=>Math.abs(f.y-i.y)<.45*Math.min(f.h,i.h)&&Math.max(f.h,i.h)<1.8*Math.min(f.h,i.h)&&f.l.every(o=>i.x>=o.f-i.h*.4||i.f<=o.x+i.h*.4));if(u)u.l.push(i);else fil.push({y:i.y,h:i.h,l:[i]})}
  return fil.map(f=>f.l.sort((a,b)=>a.x-b.x).map(i=>i.t).join(' '))};
 // Título de quem recebe e de quem manda, mesmo com a leitura falhada ("Ent regar para", "Becebedor")
-const TITE=[['d',['destinatario','destinataria','nomedodestinatario','comprador','receiver','recipient','cliente','nome','entregarpara','entregara','recebedor','entrega','shipto','dest','para']],['r',['remetente','from','de']]];
+const TITE=[['d',['destinatario','destinataria','nomedodestinatario','comprador','receiver','recipient','cliente','nome','entregarpara','entregara','recebedor','entrega','shipto','dest','para','ac']],['r',['remetente','remetentefrom','vendedor','sender','from','de']]];
 const tituloE=l=>{const ps=letrasE(l).match(/[a-z0-9]+/g)||[],ate=[];let a='';for(const w of ps.slice(0,4)){a+=w;ate.push(a)}
  const sep=letrasE(l).match(/^[^:]{2,26}(?=:)/)?.[0].replace(/[^a-z0-9]/g,'');
- for(const[k,ts]of TITE)for(const t of ts){const curto=t.length<8;for(let i=ate.length-1;i>=0;i--){const w=soL(ate[i]),u=soL(t);if(w!==u&&(curto||errosE(w,u)>(t.length>9?2:1)))continue;
-   if(curto&&t!=='shipto'&&!(sep===ate[i]||i===ps.length-1))continue;
+ for(const[k,ts]of TITE)for(const t of ts){if(t==='ac'&&!/^\W*a ?[\/\\] ?c\b/i.test(l))continue;const curto=t.length<8;for(let i=ate.length-1;i>=0;i--){const w=soL(ate[i]),u=soL(t);if(w!==u&&(curto||errosE(w,u)>(t.length>9?2:1)))continue;
+   if(curto&&t!=='ac'&&!['shipto','sender'].includes(t)&&!(sep===ate[i]||i===ps.length-1))continue;
    let n=i+1,resto=l;while(n--)resto=resto.replace(/^[^A-Za-zÀ-ú0-9]*[A-Za-zÀ-ú0-9]+/,'');return{k,resto:resto.replace(/^[^A-Za-zÀ-ú0-9]+/,'').replace(/^(I\s+)?(reci[a-z]*|receiver|nome|cliente|comprador)\b[^A-Za-zÀ-ú]*/i,'')}}}
  return null};
 const RUAE=/^r\b[. ]|\b(rua|av|avenida|travessa|estrada|rodovia|rod|alameda|al|praca|cep|aptos?|apt|ap|apartamento|unidade|bairro|bloco|torre|compl|complemento|condominio|cond|tel|telefone|sala|loja|galpao|km|pedido|peso|data|nf|nota|kg|volume|cpf|cnpj)\b|\b(ap|apto?)\d|\b(sp|rj|mg|es|pr|sc|rs|ba|pe|ce|df|go)\s*$|\/ ?(sp|rj|mg)\b|\b(jardim|vila) /;
@@ -513,7 +513,9 @@ const limpaE=t=>{t=t.normalize('NFC').replace(/\(?\b\d{2}\)?\s*9?\s?\d{4,5}[- ]?
 // Separa a parte de quem recebe e acha a linha do nome
 const parteE=linhas=>{const bl=[];let k='';const T=linhas.map(tituloE);const tem=T.some(t=>t?.k==='d');
  linhas.forEach((l,i)=>{const t=T[i];if(t){k=t.k;if(t.resto&&k==='d')bl.push({l:t.resto,k,i});return}bl.push({l,k,i})});
- const d=bl.filter(b=>b.k==='d'),uso=tem&&d.length?d:bl.filter(b=>b.k!=='r'),fora=!uso.length;const ls=(fora?linhas.map(l=>({l})):uso).map(b=>b.l);
+ const d=bl.filter(b=>b.k==='d'),uso=tem&&d.length?d:bl.filter(b=>b.k!=='r'),fora=!uso.length;let ls=(fora?linhas.map(l=>({l})):uso).map(b=>b.l);
+ // Se aparece um segundo endereço, ele é de outra pessoa, mesmo com um título desconhecido
+ if(tem){const ru=ls.map((l,i)=>/^(r|rua|av|avenida|alameda|al|travessa|estrada|rod|rodovia|praca)\b/.test(letrasE(l))?i:-1).filter(i=>i>=0);if(ru.length>1&&ru[1]-ru[0]>1)ls=ls.slice(0,Math.max(ru[0]+2,ru[1]-1))}
  let nome='';if(tem)for(const l of ls.slice(0,4))if(nome=limpaE(l))break;
  if(!nome){const j=ls.findIndex(l=>/^r\b[. ]|\b(rua|av|avenida|alameda|al|travessa|estrada|rodovia|praca)\b/.test(letrasE(l)));for(let i=j-1;i>=0&&i>=j-3;i--)if(nome=limpaE(ls[i]))break;
   if(!nome)for(const l of ls)if(limpaE(l).split(' ').length>1){nome=limpaE(l);break}
@@ -521,7 +523,7 @@ const parteE=linhas=>{const bl=[];let k='';const T=linhas.map(tituloE);const tem
  return{ls,nome,mais:ls.map(limpaE).filter(l=>l&&l!==nome&&l.split(' ').length>1)}};
 // Números de apartamento escritos na etiqueta. O número da rua, o CEP e telefones não contam.
 const aptosE=(ls,existe)=>{const out=[];let rua=-9;
- for(let i=0;i<ls.length;i++){let l=letrasE(ls[i]).replace(/\b[0-9o]{5}\s*[-–]?\s*[0-9o]{2}\s?[0-9o]\b/g,' ').replace(/\(?\b\d{2}\)?\s*9?\s?\d{4,5}[- ]\d{4}\b/g,' ');if(/\b(pedido|peso|data|nf|nota|cpf|tel)\b/.test(l))continue;
+ for(let i=0;i<ls.length;i++){let l=letrasE(ls[i]).replace(/\b[0-9o]{5}\s*[-–]?\s*[0-9o]{2}\s?[0-9o]\b/g,' ').replace(/\(?\b\d{2}\)?\s*9?\s?\d{4,5}[- ]\d{4}\b/g,' ');if(/\b(pedido|peso|data|nf|nota|cpf|tel|sala|loja|galpao|km)\b/.test(l)||/^\s*[a-z]{2} ?\d{2,3} \d{3} \d{3}/.test(l))continue;
   const pega=(n,b,kw)=>{const pt=n.split(' ');if(pt.length>1)n=existe(soN(pt[0]))?pt[0]:existe(soN(pt.join('')))?pt.join(''):pt[0];const v=soN(n).replace(/^0+(?=\d)/,'');if(/\d/.test(n)&&/^\d{1,5}$/.test(v))out.push({n:v,b:b||'',kw})};
   const comRua=/^r\b[. ]|\b(rua|av|avenida|alameda|al|travessa|estrada|rodovia|praca)\b/.test(l);
   let achou=false;const kw=/\b(?:apartamento|apart|apt[o0]s?|apt|ap|unidade|unid|casa)(?:[\s.:,\-º°#]*(?:n[9o0º°]?(?=[\s.:º°]))?[\s.:,\-º°#]*?)([0-9oqilsb]{0,4}\d[0-9oqilsb]{0,4}(?: ?\d{1,3}(?!\d))?)(?![0-9])[\s/.,-]*(?:(?:bloco|bl|torre)[\s.:]*)?(?:([a-z])\b)?/g;
@@ -557,7 +559,7 @@ const deQuem=(linhas,codigos,base)=>{
   return{a,p:ap+pn,forte:ap>=4,ap,nome:pn>=1.4?quem:'',pn}}).filter(x=>x.p>=1.4).sort((x,y)=>y.p-x.p);
  // Certeza só quando nome e apartamento não brigam
  const F=pontos.filter(x=>x.forte),estranho=nums.some(n=>n.kw&&!existe(n.n)),N=pontos.slice().sort((x,y)=>y.pn-x.pn),x=pontos[0];let certo=false;
- if(x&&F.length){const rival=N.find(z=>z!==x&&z.pn>=4&&z.pn>x.pn);certo=x.forte&&!!nome&&(x.pn>=1.4||palavrasE(nome).length>1)&&!(rival&&x.pn<4)&&!F.some(z=>z!==x&&z.pn>=x.pn-1)&&!(estranho&&x.pn<3)}
+ if(x&&F.length){const rival=N.find(z=>z!==x&&z.pn>=(x.pn<.6?2.7:4)&&z.pn>x.pn);certo=x.forte&&!!nome&&(x.pn>=1.4||palavrasE(nome).length>1)&&!(rival&&x.pn<4)&&!F.some(z=>z!==x&&z.pn>=x.pn-1)&&!(estranho&&x.pn<3)}
  else if(x&&!estranho){const y=N[1];certo=N[0]===x&&(x.pn>=5.2?!y||x.pn-y.pn>=1:x.pn>=4.2&&(!y||y.pn<2.5||x.pn-y.pn>=2.5));if(certo&&x.pn>=5.2&&y&&y.pn>=4&&palavrasE(nome).filter(w=>!LIGAE.has(w)).length<3)certo=false}
  // Rastreio: o código de barras mais parecido com um; senão, o texto no formato de cada loja
  const loja=LOJAS.find(([,r])=>r.test(tudo)||codigos.some(c=>r.test(letrasE(c))))?.[0]||'';

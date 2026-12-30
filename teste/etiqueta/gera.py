@@ -4,7 +4,7 @@ import sys,os,json,random,glob,math,unicodedata
 from PIL import Image,ImageDraw,ImageFont,ImageFilter,ImageEnhance,ImageChops
 import barcode; from barcode.writer import ImageWriter
 import qrcode
-sem,N,D=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3];F3='final3' in sys.argv;FINAL='final' in sys.argv or F3;os.makedirs(D,exist_ok=True);R=random.Random(sem)
+sem,N,D=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3];F4='final4' in sys.argv;F3='final3' in sys.argv or F4;FINAL='final' in sys.argv or F3;os.makedirs(D,exist_ok=True);R=random.Random(sem)
 fs=glob.glob('/usr/share/fonts/**/*.[to]tf',recursive=True)
 def fam(reg,bold):
     a=[f for f in fs if os.path.basename(f).lower()==reg.lower()];b=[f for f in fs if os.path.basename(f).lower()==bold.lower()];return(a[0],b[0]) if a and b else None
@@ -64,6 +64,7 @@ def etiqueta(j,dest,end,cod):
     s=R.choice([30,34,38,42]) if not mao else R.choice([48,56]);y=30
     rot=R.choice(['DESTINATÁRIO','Destinatário:','DESTINATARIO','Entregar para:','DEST:','Recebedor'] if not FINAL else ['DESTINATÁRIO / RECIPIENT','Ship to:','Para:','Destinatario','ENTREGA','Entregar a'])
     if F3:rot=R.choice(['Destinatário(a):','NOME:','Cliente:','Nome do destinatário','RECEIVER','ENTREGAR PARA','A/C:','DESTINATARIO'])
+    if F4:rot=R.choice(['DESTINO','Endereço de entrega','Dados do destinatário','Entrega para:','Comprador(a):','DESTINATÁRIO','Quem recebe'])
     rl=['Loja Central Ltda','Moda Bella Confecções','Tech Imports','Casa & Cia','Carlos Eduardo Pinto ME','Livraria Aurora'];rend=[R.choice(['Av. Paulista, 1500 sala 804','Rua do Comércio, 45 loja 3','Rod. Anhanguera km 21 galpão 5','Rua XV de Novembro, 1204 apto 32']),R.choice(['São Paulo - SP 01310-100','Cajamar - SP 07776-000','Extrema/MG 37640-000'])]
     def cab(y):
         if mao:return y
@@ -85,7 +86,7 @@ def etiqueta(j,dest,end,cod):
         for t in end:y=tx(40,y,t,s)
         return y+16
     def reme(y):
-        y=tx(40,y,R.choice(['Vendedor:','REMETENTE:','SENDER','Remetente / From'] if F3 else ['REMETENTE','Remetente:','De:'] if FINAL else ['REMETENTE','Remetente:']),26,1);y=tx(40,y,R.choice(rl),26)
+        y=tx(40,y,R.choice(['Origem:','LOJISTA','Devolver para:','Expedidor','REMETENTE'] if F4 else ['Vendedor:','REMETENTE:','SENDER','Remetente / From'] if F3 else ['REMETENTE','Remetente:','De:'] if FINAL else ['REMETENTE','Remetente:']),26,1);y=tx(40,y,R.choice(rl),26)
         for t in rend:y=tx(40,y,t,26)
         return y+12
     ordem={0:[cab,bar,des,reme],1:[cab,des,bar,reme],2:[cab,reme,bar,des],3:[cab,bar,des]}[R.choice([0,0,1,2,3])]
