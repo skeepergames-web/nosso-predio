@@ -499,8 +499,8 @@ const ordenaE=r=>{const L=r.linhas||[],P=r.pos;if(!P||P.length!==L.length||L.len
  for(const i of it){const u=fil.find(f=>Math.abs(f.y-i.y)<.45*Math.min(f.h,i.h)&&Math.max(f.h,i.h)<1.8*Math.min(f.h,i.h)&&f.l.every(o=>i.x>=o.f-i.h*.4||i.f<=o.x+i.h*.4));if(u)u.l.push(i);else fil.push({y:i.y,h:i.h,l:[i]})}
  return fil.map(f=>f.l.sort((a,b)=>a.x-b.x).map(i=>i.t).join(' '))};
 // Título de quem recebe e de quem manda, mesmo com a leitura falhada ("Ent regar para", "Becebedor")
-const TITE=[['d',['destinatario','destinataria','nomedodestinatario','comprador','receiver','recipient','cliente','nome','entregarpara','entregara','recebedor','entrega','shipto','dest','para','ac']],['r',['remetente','remetentefrom','vendedor','sender','from','de']]];
-const tituloE=l=>{const ps=letrasE(l).match(/[a-z0-9]+/g)||[],ate=[];let a='';for(const w of ps.slice(0,4)){a+=w;ate.push(a)}
+const TITE=[['d',['destinatario','destinataria','nomedodestinatario','dadosdodestinatario','enderecodeentrega','entregapara','quemrecebe','compradora','destino','comprador','receiver','recipient','cliente','nome','entregarpara','entregara','recebedor','entrega','shipto','dest','para','ac']],['r',['remetente','remetentefrom','vendedor','sender','devolverpara','expedidor','lojista','origem','from','de']]];
+const tituloE=l=>{const ps=letrasE(l).match(/[a-z0-9]+/g)||[],ate=[];let a='';for(const w of ps.slice(0,5)){a+=w;ate.push(a)}
  const sep=letrasE(l).match(/^[^:]{2,26}(?=:)/)?.[0].replace(/[^a-z0-9]/g,'');
  for(const[k,ts]of TITE)for(const t of ts){if(t==='ac'&&!/^\W*a ?[\/\\] ?c\b/i.test(l))continue;const curto=t.length<8;for(let i=ate.length-1;i>=0;i--){const w=soL(ate[i]),u=soL(t);if(w!==u&&(curto||errosE(w,u)>(t.length>9?2:1)))continue;
    if(curto&&t!=='ac'&&!['shipto','sender'].includes(t)&&!(sep===ate[i]||i===ps.length-1))continue;
@@ -508,7 +508,7 @@ const tituloE=l=>{const ps=letrasE(l).match(/[a-z0-9]+/g)||[],ate=[];let a='';fo
  return null};
 const RUAE=/^r\b[. ]|\b(rua|av|avenida|travessa|estrada|rodovia|rod|alameda|al|praca|cep|aptos?|apt|ap|apartamento|unidade|bairro|bloco|torre|compl|complemento|condominio|cond|tel|telefone|sala|loja|galpao|km|pedido|peso|data|nf|nota|kg|volume|cpf|cnpj)\b|\b(ap|apto?)\d|\b(sp|rj|mg|es|pr|sc|rs|ba|pe|ce|df|go)\s*$|\/ ?(sp|rj|mg)\b|\b(jardim|vila) /;
 const LIGAE=new Set(['da','de','do','das','dos','e','di','del']),SOBRAE=new Set(['portaria','sr','sra','att','ac','aos','cuidados','cliente','nome']);
-const limpaE=t=>{t=t.normalize('NFC').replace(/\(?\b\d{2}\)?\s*9?\s?\d{4,5}[- ]?\d{4}.*$/,'').replace(/\s*\(\s*\d.*$/,'').replace(/[-–(]\s*portaria.*$/i,'').trim().replace(/\s+/g,' ').replace(/[^A-Za-zÀ-ú0-9.]+$/,'').replace(/(?<=[A-Za-zÀ-ú])0|0(?=[A-Za-zÀ-ú])/g,'O').replace(/(?<=[A-Za-zÀ-ú])5(?=[A-Za-zÀ-ú]|$)/g,'S').replace(/(?<=[A-Za-zÀ-ú])1(?=[A-Za-zÀ-ú]|$)/g,'I');const l=letrasE(t);
+const limpaE=t=>{const dp=t.match(/^[^:0-9]{3,26}:\s*(\S.{4,})$/);if(dp&&!RUAE.test(letrasE(dp[1]))&&!RUAE.test(letrasE(t.slice(0,t.indexOf(':')))))t=dp[1];t=t.normalize('NFC').replace(/\(?\b\d{2}\)?\s*9?\s?\d{4,5}[- ]?\d{4}.*$/,'').replace(/\s*\(\s*\d.*$/,'').replace(/[-–(]\s*portaria.*$/i,'').trim().replace(/\s+/g,' ').replace(/[^A-Za-zÀ-ú0-9.]+$/,'').replace(/(?<=[A-Za-zÀ-ú])0|0(?=[A-Za-zÀ-ú])/g,'O').replace(/(?<=[A-Za-zÀ-ú])5(?=[A-Za-zÀ-ú]|$)/g,'S').replace(/(?<=[A-Za-zÀ-ú])1(?=[A-Za-zÀ-ú]|$)/g,'I');const l=letrasE(t);
  return/^[a-z][a-z.' -]{3,58}$/.test(l)&&l.split(' ').length<9&&/[a-z]{3}/.test(l)&&!RUAE.test(l)&&!tituloE(t)&&!LOJAS.some(([,r])=>r.test(l))?t:''};
 // Separa a parte de quem recebe e acha a linha do nome
 const parteE=linhas=>{const bl=[];let k='';const T=linhas.map(tituloE);const tem=T.some(t=>t?.k==='d');
