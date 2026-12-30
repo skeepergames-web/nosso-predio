@@ -2,6 +2,7 @@ package br.com.nossopredio.app;
 
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Point;
 import android.util.Base64;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -44,10 +45,19 @@ public class LeitorEtiqueta extends Plugin {
             Tasks.whenAllComplete(t, c).addOnCompleteListener(x -> {
                 JSArray linhas = new JSArray();
                 JSArray lidos = new JSArray();
-                if (t.isSuccessful()) for (Text.TextBlock bl : t.getResult().getTextBlocks()) for (Text.Line l : bl.getLines()) linhas.put(l.getText());
+                JSArray pos = new JSArray();
+                if (t.isSuccessful()) for (Text.TextBlock bl : t.getResult().getTextBlocks()) for (Text.Line l : bl.getLines()) {
+                    linhas.put(l.getText());
+                    // cantos: esquerda e direita de cima, e a altura da letra
+                    Point[] p = l.getCornerPoints();
+                    JSArray q = new JSArray();
+                    if (p != null && p.length == 4) { q.put(p[0].x); q.put(p[0].y); q.put(p[1].x); q.put(p[1].y); q.put((int) Math.hypot(p[3].x - p[0].x, p[3].y - p[0].y)); }
+                    else { q.put(0); q.put(0); q.put(0); q.put(0); q.put(0); }
+                    pos.put(q);
+                }
                 if (c.isSuccessful()) for (Barcode k : c.getResult()) if (k.getRawValue() != null) lidos.put(k.getRawValue());
                 if (!t.isSuccessful() && !c.isSuccessful()) { call.reject("Não consegui ler a imagem."); return; }
-                call.resolve(new JSObject().put("linhas", linhas).put("codigos", lidos));
+                call.resolve(new JSObject().put("linhas", linhas).put("codigos", lidos).put("pos", pos));
             });
         } catch (Exception e) { call.reject("Não consegui ler a imagem."); }
     }

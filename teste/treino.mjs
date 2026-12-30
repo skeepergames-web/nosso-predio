@@ -7,6 +7,6 @@ let n=0;const esp={};ws.onmessage=m=>{const d=JSON.parse(m.data);esp[d.id]?.(d);
 const js=async e=>{const i=++n,r=await new Promise(r=>{esp[i]=r;ws.send(JSON.stringify({id:i,method:'Runtime.evaluate',params:{expression:e,awaitPromise:true,returnByValue:true}}))});if(r.result?.exceptionDetails)throw Error(JSON.stringify(r.result.exceptionDetails).slice(0,300));return r.result.result.value};
 const casos=JSON.parse(readFileSync(D+'/casos.json','utf8')),grava=()=>writeFileSync(D+'/lido.json',JSON.stringify(casos));
 for(const c of casos){const b=readFileSync(`${D}/${String(c.i).padStart(3,'0')}.jpg`).toString('base64');
- try{const r=await js(`(async()=>{const t=performance.now(),r=await Capacitor.Plugins.LeitorEtiqueta.ler({imagem:'data:image/jpeg;base64,${b}'});return{l:r.linhas,c:r.codigos,ms:Math.round(performance.now()-t)}})()`);Object.assign(c,r)}catch(e){c.erro=String(e)}
+ try{const r=await js(`(async()=>{const t=performance.now(),r=await Capacitor.Plugins.LeitorEtiqueta.ler({imagem:'data:image/jpeg;base64,${b}'});return{l:r.linhas,p:r.pos,c:r.codigos,ms:Math.round(performance.now()-t)}})()`);Object.assign(c,r)}catch(e){c.erro=String(e)}
  if(c.i%20===0){console.log(c.i,c.ms,c.l?.length,c.erro||'');grava()}}
 grava();process.exit(0);
