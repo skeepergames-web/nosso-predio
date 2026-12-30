@@ -504,26 +504,35 @@ const tituloE=l=>{const ps=letrasE(l).match(/[a-z0-9]+/g)||[],ate=[];let a='';fo
  const sep=letrasE(l).match(/^[^:]{2,26}(?=:)/)?.[0].replace(/[^a-z0-9]/g,'');
  for(const[k,ts]of TITE)for(const t of ts){if(t==='ac'&&!/^\W*a ?[\/\\] ?c\b/i.test(l))continue;const curto=t.length<8;for(let i=ate.length-1;i>=0;i--){const w=soL(ate[i]),u=soL(t);if(w!==u&&(curto||errosE(w,u)>(t.length>9?2:1)))continue;
    if(curto&&t!=='ac'&&!['shipto','sender'].includes(t)&&!(sep===ate[i]||i===ps.length-1))continue;
-   let n=i+1,resto=l;while(n--)resto=resto.replace(/^[^A-Za-zÀ-ú0-9]*[A-Za-zÀ-ú0-9]+/,'');return{k,resto:resto.replace(/^[^A-Za-zÀ-ú0-9]+/,'').replace(/^(I\s+)?(reci[a-z]*|receiver|nome|cliente|comprador)\b[^A-Za-zÀ-ú]*/i,'')}}}
+   let n=i+1,resto=l;while(n--)resto=resto.replace(/^[^A-Za-zÀ-ú0-9]*[A-Za-zÀ-ú0-9]+/,'');return{k,resto:resto.replace(/^[^A-Za-zÀ-ú0-9]+/,'').replace(/^(I\s+)?(reci[a-z]*|addressee|receiver|nome|cliente|comprador)\b[^A-Za-zÀ-ú]*/i,'')}}}
  return null};
 const RUAE=/^r\b[. ]|\b(rua|av|avenida|travessa|estrada|rodovia|rod|alameda|al|praca|cep|aptos?|apt|ap|apartamento|unidade|bairro|bloco|torre|compl|complemento|condominio|cond|tel|telefone|sala|loja|galpao|km|pedido|peso|data|nf|nota|kg|volume|cpf|cnpj)\b|\b(ap|apto?)\d|\b(sp|rj|mg|es|pr|sc|rs|ba|pe|ce|df|go)\s*$|\/ ?(sp|rj|mg)\b|\b(jardim|vila) /;
+// Palavras impressas nas etiquetas de verdade que nunca são o nome de quem recebe
+const FIXOE=/\b(recebedor|documento|assinatura|autoriza(da)?|vizinho|exclusivo|cole aqui|cidade|endereco|address|city|phone|postal|volume|contrato|sedex|pac|despachar|envio|venda|pack|referencia|n[fe]|saida|serie|emissao|pedido|numero|agencia|levar|previsto|protocolo|conferir|sac|e-?mail|transportadora|transp|package|e-?commerce|chave|modalidade|dace|danfe|declaracao|simplificad[ao]|resumida|obs|nao|sim|soc|fragil|deixar|frente|perto|portao|condominio|rapida)\b|^(sao paulo|rio de janeiro|belo horizonte|curitiba|brasilia|porto alegre|salvador|recife|fortaleza|goiania|campinas|minas gerais|parana)\b/;
+// Faixa da nota fiscal: o que vem dali para baixo não interessa
+const NOTAE=/\b(dace|danfe)\b/;
 const LIGAE=new Set(['da','de','do','das','dos','e','di','del']),SOBRAE=new Set(['portaria','sr','sra','att','ac','aos','cuidados','cliente','nome']);
-const limpaE=t=>{const dp=t.match(/^[^:0-9]{3,26}:\s*(\S.{4,})$/);if(dp&&!RUAE.test(letrasE(dp[1]))&&!RUAE.test(letrasE(t.slice(0,t.indexOf(':')))))t=dp[1];t=t.normalize('NFC').replace(/\(?\b\d{2}\)?\s*9?\s?\d{4,5}[- ]?\d{4}.*$/,'').replace(/\s*\(\s*\d.*$/,'').replace(/[-–(]\s*portaria.*$/i,'').trim().replace(/\s+/g,' ').replace(/[^A-Za-zÀ-ú0-9.]+$/,'').replace(/(?<=[A-Za-zÀ-ú])0|0(?=[A-Za-zÀ-ú])/g,'O').replace(/(?<=[A-Za-zÀ-ú])5(?=[A-Za-zÀ-ú]|$)/g,'S').replace(/(?<=[A-Za-zÀ-ú])1(?=[A-Za-zÀ-ú]|$)/g,'I');const l=letrasE(t);
- return/^[a-z][a-z.' -]{3,58}$/.test(l)&&l.split(' ').length<9&&/[a-z]{3}/.test(l)&&!RUAE.test(l)&&!tituloE(t)&&!LOJAS.some(([,r])=>r.test(l))?t:''};
+const limpaE=t=>{const dp=t.match(/^[^:0-9]{3,26}:\s*(\S.{4,})$/);if(dp&&!RUAE.test(letrasE(dp[1]))&&!RUAE.test(letrasE(t.slice(0,t.indexOf(':')))))t=dp[1];t=t.normalize('NFC').replace(/(\S.*?)\s+(shopee|correios|mercado livre|mercado envios|loggi|jadlog|amazon|shein)(\s+[RC])?\s*$/i,'$1').replace(/\s*[({\[][A-Za-z0-9À-ú._ ]*[)}\]]?\s*$/,'').replace(/,.*$/,'').replace(/\(?\b\d{2}\)?\s*9?\s?\d{4,5}[- ]?\d{4}.*$/,'').replace(/\s*\(\s*\d.*$/,'').replace(/[-–(]\s*portaria.*$/i,'').trim().replace(/\s+/g,' ').replace(/[^A-Za-zÀ-ú0-9.]+$/,'').replace(/(?<=[A-Za-zÀ-ú])0|0(?=[A-Za-zÀ-ú])/g,'O').replace(/(?<=[A-Za-zÀ-ú])5(?=[A-Za-zÀ-ú]|$)/g,'S').replace(/(?<=[A-Za-zÀ-ú])1(?=[A-Za-zÀ-ú]|$)/g,'I');const l=letrasE(t);
+ return/^[a-z][a-z.' -]{3,58}$/.test(l)&&l.split(' ').length<9&&/[a-z]{3}/.test(l)&&!RUAE.test(l)&&!FIXOE.test(l)&&!tituloE(t)&&!LOJAS.some(([,r])=>r.test(l))?t:''};
 // Separa a parte de quem recebe e acha a linha do nome
-const parteE=linhas=>{const bl=[];let k='';const T=linhas.map(tituloE);const tem=T.some(t=>t?.k==='d');
+const parteE=linhas=>{
+ // Mercado Livre: não escreve "destinatário"; o nome vem com o apelido entre parênteses e o endereço da loja fica no topo
+ const nk=linhas.findIndex(l=>/^[^#:0-9]{4,}[({][A-Za-z0-9._ ]{3,}[)}]?\s*$/.test(l)&&!/\((sender|address|city|postal|phone|no|yes|g|n0)/i.test(l)&&limpaE(l)),dn=linhas.findIndex(l=>tituloE(l)?.k==='d');
+ if(nk>=0&&(dn<0||dn>nk)){let a=Math.max(0,nk-5),f=linhas.findIndex((l,i)=>i>nk&&NOTAE.test(letrasE(l)));for(let i=a;i<nk;i++)if(/\b(envio|venda|pack|despachar)\b|#/.test(letrasE(linhas[i])))a=i+1;return{ls:linhas.slice(a,f<0?undefined:f),nome:limpaE(linhas[nk]),mais:[]}}
+ const nt=linhas.findIndex(l=>NOTAE.test(letrasE(l)));if(nt>5)linhas=linhas.slice(0,nt);
+ const bl=[];let k='';const T=linhas.map(tituloE);if(T.some((t,i)=>t?.k==='d'&&!/receb|beced/.test(letrasE(linhas[i]))))T.forEach((t,i)=>{if(t&&/receb|beced|kecebed/.test(letrasE(linhas[i])))T[i]=null});const tem=T.some(t=>t?.k==='d');
  linhas.forEach((l,i)=>{const t=T[i];if(t){k=t.k;if(t.resto&&k==='d')bl.push({l:t.resto,k,i});return}bl.push({l,k,i})});
  const d=bl.filter(b=>b.k==='d'),uso=tem&&d.length?d:bl.filter(b=>b.k!=='r'),fora=!uso.length;let ls=(fora?linhas.map(l=>({l})):uso).map(b=>b.l);
  // Se aparece um segundo endereço, ele é de outra pessoa, mesmo com um título desconhecido
- if(tem){const ru=ls.map((l,i)=>/^(r|rua|av|avenida|alameda|al|travessa|estrada|rod|rodovia|praca)\b/.test(letrasE(l))?i:-1).filter(i=>i>=0);if(ru.length>1&&ru[1]-ru[0]>1)ls=ls.slice(0,Math.max(ru[0]+2,ru[1]-1))}
+ if(tem){const ru=ls.map((l,i)=>/^(?:end(?:ereco)?[:. ]+)?(r|rua|av|avenida|alameda|al|travessa|estrada|rod|rodovia|praca)\b/.test(letrasE(l))?i:-1).filter(i=>i>=0);if(ru.length>1&&ru[1]-ru[0]>1)ls=ls.slice(0,Math.max(ru[0]+2,ru[1]-1))}
  let nome='';if(tem)for(const l of ls.slice(0,4))if(nome=limpaE(l))break;
- if(!nome){const j=ls.findIndex(l=>/^r\b[. ]|\b(rua|av|avenida|alameda|al|travessa|estrada|rodovia|praca)\b/.test(letrasE(l)));for(let i=j-1;i>=0&&i>=j-3;i--)if(nome=limpaE(ls[i]))break;
+ if(!nome){const temE=ls.findIndex(l=>/^end(ereco)?\s*[:.]/.test(letrasE(l))&&/\d/.test(l)),j=temE>=0?temE:ls.findIndex(l=>/^r\b[. ]|\b(rua|av|avenida|alameda|al|travessa|estrada|rodovia|praca)\b/.test(letrasE(l)));for(let i=j-1;i>=0&&i>=j-3;i--)if(nome=limpaE(ls[i]))break;
   if(!nome)for(const l of ls)if(limpaE(l).split(' ').length>1){nome=limpaE(l);break}
   if(!nome)for(const l of ls)if(nome=limpaE(l))break}
  return{ls,nome,mais:ls.map(limpaE).filter(l=>l&&l!==nome&&l.split(' ').length>1)}};
 // Números de apartamento escritos na etiqueta. O número da rua, o CEP e telefones não contam.
 const aptosE=(ls,existe)=>{const out=[];let rua=-9;
- for(let i=0;i<ls.length;i++){let l=letrasE(ls[i]).replace(/\b[0-9o]{5}\s*[-–]?\s*[0-9o]{2}\s?[0-9o]\b/g,' ').replace(/\(?\b\d{2}\)?\s*9?\s?\d{4,5}[- ]\d{4}\b/g,' ');if(/\b(pedido|peso|data|nf|nota|cpf|tel|sala|loja|galpao|km)\b/.test(l)||/^\s*[a-z]{2} ?\d{2,3} \d{3} \d{3}/.test(l))continue;
+ for(let i=0;i<ls.length;i++){let l=letrasE(ls[i]).replace(/\b[0-9o]{5}\s*[-–]?\s*[0-9o]{2}\s?[0-9o]\b/g,' ').replace(/\(?\b\d{2}\)?\s*9?\s?\d{4,5}[- ]\d{4}\b/g,' ');if(/\b(pedido|peso|data|nf|nota|cpf|cnpj|tel|sala|loja|galpao|km|volume|saida|serie|despachar|envio|venda|contrato|soc)\b|[<>#]|\d\/\d|^\s*cep\b|^\s*[a-z]{2,3}\d? ?-/.test(l)||/^\s*[a-z]{2} ?\d{2,3} \d{3} \d{3}/.test(l))continue;
   const pega=(n,b,kw)=>{const pt=n.split(' ');if(pt.length>1)n=existe(soN(pt[0]))?pt[0]:existe(soN(pt.join('')))?pt.join(''):pt[0];const v=soN(n).replace(/^0+(?=\d)/,'');if(/\d/.test(n)&&/^\d{1,5}$/.test(v))out.push({n:v,b:b||'',kw})};
   const comRua=/^r\b[. ]|\b(rua|av|avenida|alameda|al|travessa|estrada|rodovia|praca)\b/.test(l);
   let achou=false;const kw=/\b(?:apartamento|apart|apt[o0]s?|apt|ap|unidade|unid|casa)(?:[\s.:,\-º°#]*(?:n[9o0º°]?(?=[\s.:º°]))?[\s.:,\-º°#]*?)([0-9oqilsb]{0,4}\d[0-9oqilsb]{0,4}(?: ?\d{1,3}(?!\d))?)(?![0-9])[\s/.,-]*(?:(?:bloco|bl|torre)[\s.:]*)?(?:([a-z])\b)?/g;
@@ -531,7 +540,7 @@ const aptosE=(ls,existe)=>{const out=[];let rua=-9;
   // "apto" no fim da linha e o número na de baixo
   if(!achou&&/\b(apto?|apt|ap|apartamento|unidade|complemento|compl)[.:\s]*$/.test(l)&&/^\s*[0-9oqilsb]{1,5}\b/.test(letrasE(ls[i+1]||''))){pega(letrasE(ls[i+1]).match(/[0-9oqilsb]{1,5}/)[0],'',1);i++;continue}
   if(comRua){rua=i;l=l.replace(/^(.*?\b(?:rua|r|av|avenida|alameda|al|travessa|estrada|rodovia|praca)\b[^0-9]*)[0-9oil]*\d[0-9oil]*\b/,'$1 ')}
-  if(!achou&&(i-rua<4||/compl/.test(l)))for(const m of l.matchAll(/(?:^|[\s,.:-])(\d[0-9oqilsb]{0,3})(?:[\s/-]*([a-d]))?(?=$|[\s,.-])/g))pega(m[1],m[2],/compl/.test(l)||/^\s*\d+\s*[a-d]?\s*$/.test(l)?1:.5)}
+  if(!achou&&/^\s*\d{2,4}\s+[a-z ]+$/.test(l)&&existe(soN(l.trim().split(' ')[0])))pega(l.trim().split(' ')[0],'',.5);else if(!achou&&(i-rua<4||/compl/.test(l)))for(const m of l.matchAll(/(?:^|[\s,.:-])(\d[0-9oqilsb]{0,3})(?:[\s/-]*([a-d]))?(?=$|[\s,.-])/g))pega(m[1],m[2],/compl/.test(l)||/^\s*\d+\s*[a-d]?\s*$/.test(l)?1:.5)}
  return out};
 // Quanto o nome lido combina com o do morador: 6 igual; 5 e 4 abreviado; 3 parecido, mas com sobrenome diferente
 const comparaE=(lido,mor)=>{const A=palavrasE(lido).filter(w=>!LIGAE.has(w)&&!SOBRAE.has(w)&&!/^\d+$/.test(w)),B=palavrasE(mor).filter(w=>!LIGAE.has(w));if(!A.length||!B.length)return 0;
@@ -539,6 +548,7 @@ const comparaE=(lido,mor)=>{const A=palavrasE(lido).filter(w=>!LIGAE.has(w)&&!SO
  if(B.length>2&&B[0].length+B[B.length-1].length>9&&errosE(ja,soL(B[0]+B[B.length-1]))<=1)return 4.6;
  const usa=new Set();let m=0,ini=0,falta=0,desc=0,prim=false,usaU=false;
  B.forEach((b,i)=>{let k=A.findIndex((a,x)=>!usa.has(x)&&a.length>1&&soL(a)===soL(b)),f=0;if(k<0&&b.length>=5){k=A.findIndex((a,x)=>!usa.has(x)&&a.length>3&&errosE(soL(a),soL(b))<=1);f=.7}
+  if(k<0&&b.length>=4){k=A.findIndex((a,x)=>!usa.has(x)&&(a.length===b.length-1&&a.length>2&&errosE(soL(a),soL(b))===1||a.length>b.length&&a.length<b.length+4&&soL(a).startsWith(soL(b))));f=.8}
   if(k<0&&i){k=A.findIndex((a,x)=>!usa.has(x)&&x&&a.length===1&&soL(a)===soL(b[0]));if(k>=0){usa.add(k);ini++;return}}
   if(k<0){falta++;return}usa.add(k);m++;desc+=f;if(i===B.length-1)usaU=true;if(!i&&k===0)prim=true});
  const sobra=A.filter((a,x)=>!usa.has(x)).length;
@@ -551,22 +561,22 @@ const comparaE=(lido,mor)=>{const A=palavrasE(lido).filter(w=>!LIGAE.has(w)&&!SO
 // linhas: texto lido; codigos: códigos de barras e QR; base: apartamentos com moradores e nomes aprendidos
 const deQuem=(linhas,codigos,base)=>{
  let nome='';const tudo=linhas.map(letrasE).join('\n'),{ls,mais,...pt}=parteE(linhas),bloco=letrasE(ls.join('\n'));
- const existe=n=>base.apts.some(a=>letrasE(a.u).match(/\d+/)?.[0]===n),nums=aptosE(ls,existe);nome=pt.nome;
- const melhor=n=>Math.max(0,...base.apts.flatMap(a=>(a.m||[]).map(r=>comparaE(n,r.n)))),b0=nome?melhor(nome):0;if(b0<4)for(const l of mais)if(melhor(l)>=4.6){nome=l;break}
+ const existe=n=>base.apts.some(a=>letrasE(a.u).match(/\d+/)?.[0]===n),nums=aptosE(ls,existe),apagado=!nums.length&&ls.some(l=>/\b(aptos?|apto?|ap|apt|apartamento|unidade)\b/.test(letrasE(l)));nome=pt.nome;let achado=false;
+ const melhor=n=>Math.max(0,...base.apts.flatMap(a=>(a.m||[]).map(r=>comparaE(n,r.n)))),b0=nome?melhor(nome):0;if(b0<4)for(const l of mais)if(melhor(l)>=4.6){nome=l;achado=true;break}
  const pontos=base.apts.map(a=>{const m=letrasE(a.u).match(/^\s*(?:apto?\s*)?(\d+)[\s/-]*([a-z]*)\s*$/),num=m?m[1]:'',blo=m?m[2]:'';let ap=0;
   if(num)for(const x of nums)if(x.n===num){const b=!blo||x.b===blo||new RegExp('\\b(bloco|bl|torre)[\\s.:]*'+blo+'\\b').test(bloco);ap=Math.max(ap,b?(x.kw===1?5:4):2)}
   let pn=0,quem='';if(nome)for(const r of [...(a.m||[]),...(a.ap||[]).map(n=>({n,ap:1}))]){const v=comparaE(nome,r.n);if(r.ap&&v<4)continue;if(v>pn){pn=v;quem=r.ap?bonitoE(r.n):r.n}}
   return{a,p:ap+pn,forte:ap>=4,ap,nome:pn>=1.4?quem:'',pn}}).filter(x=>x.p>=1.4).sort((x,y)=>y.p-x.p);
  // Certeza só quando nome e apartamento não brigam
- const F=pontos.filter(x=>x.forte),estranho=nums.some(n=>n.kw&&!existe(n.n)),N=pontos.slice().sort((x,y)=>y.pn-x.pn),x=pontos[0];let certo=false;
- if(x&&F.length){const rival=N.find(z=>z!==x&&z.pn>=(x.pn<.6?2.7:4)&&z.pn>x.pn);certo=x.forte&&!!nome&&(x.pn>=1.4||palavrasE(nome).length>1)&&!(rival&&x.pn<4)&&!F.some(z=>z!==x&&z.pn>=x.pn-1)&&!(estranho&&x.pn<3)}
- else if(x&&!estranho){const y=N[1];certo=N[0]===x&&(x.pn>=5.2?!y||x.pn-y.pn>=1:x.pn>=4.2&&(!y||y.pn<2.5||x.pn-y.pn>=2.5));if(certo&&x.pn>=5.2&&y&&y.pn>=4&&palavrasE(nome).filter(w=>!LIGAE.has(w)).length<3)certo=false}
+ const F=pontos.filter(x=>x.forte),estranho=nums.some(n=>(n.kw===1||n.n.length>2)&&!existe(n.n)),N=pontos.slice().sort((x,y)=>y.pn-x.pn),x=pontos[0];let certo=false;
+ if(x&&F.length){const rival=N.find(z=>z!==x&&z.pn>=(x.pn<1.4?2:4)&&z.pn>x.pn);certo=x.forte&&!!nome&&(x.pn>=1.4||palavrasE(nome).length>1)&&!(rival&&x.pn<4)&&!F.some(z=>z!==x&&z.pn>=x.pn-1)&&!(estranho&&x.pn<3)}
+ else if(x&&!estranho&&!achado&&!(apagado&&x.pn<5.2)){const y=N[1];certo=N[0]===x&&(x.pn>=5.2?!y||x.pn-y.pn>=1:x.pn>=4.2&&(!y||y.pn<2.5||x.pn-y.pn>=2.5));if(certo&&x.pn>=5.2&&y&&y.pn>=4&&palavrasE(nome).filter(w=>!LIGAE.has(w)).length<3)certo=false}
  // Rastreio: o código de barras mais parecido com um; senão, o texto no formato de cada loja
  const loja=LOJAS.find(([,r])=>r.test(tudo)||codigos.some(c=>r.test(letrasE(c))))?.[0]||'';
  const limpos=codigos.flatMap(c=>{const j=/^\s*\{/.test(c)&&c.match(/"id"\s*:\s*"?(\d{8,20})/);return j?[j[1]]:[c.trim()]}).filter(c=>/^[A-Za-z0-9-]{8,40}$/.test(c)&&!/^\d{8}$/.test(c));
  const txt=linhas.map(l=>l.toUpperCase().replace(/[\s.]/g,'')),fmt=[/^[A-Z]{2}[0-9O]{9}[B8]R$/,/^BR[0-9O]{12}[A-Z]$/,/^TBR[0-9O]{9}$/,/^LP[0-9O]{14}(BR)?$/,/^LGG[0-9O]{9}$/,...(loja==='Mercado Livre'?[/^4[0-9O]{10}$/]:[])];let doTexto='';for(const t of txt)if(!doTexto&&fmt.some(f=>f.test(t))){const p=t.match(/^[A-Z]*?(?=[0-9O]{9})/)[0],f=/^[A-Z]{2}[0-9O]{9}8R$/.test(t)?t.slice(0,-2)+'BR':t;doTexto=p+f.slice(p.length).replace(/O(?=[0-9O]|$)/g,'0')}
  const rastreio=(limpos.find(c=>/^[A-Z]{2}\d{9}[A-Z]{2}$/i.test(c))||limpos.sort((a,b)=>b.length-a.length)[0]||doTexto||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
- return{certo,so:certo&&x.pn<4,opcoes:pontos.filter(z=>z.p>=Math.min(x.p*.35,3)).slice(0,4),rastreio,loja,nome:nome&&nome.split(' ').length>1?bonitoE(nome):''}};
+ return{certo,so:certo&&!(x.forte&&x.pn>=4),opcoes:pontos.filter(z=>z.p>=Math.min(x.p*.35,3)).slice(0,4),rastreio,loja,nome:nome&&nome.split(' ').length>1?bonitoE(nome):''}};
 const nomeQR=c=>{const m=String(c).match(/^NP1\.(\d+)\.(\d{4})$/);return m&&{id:+m[1],c:m[2]}};
 // Telas da etiqueta: câmera, confirmação e QR Code de retirada
 const camE=document.createElement('div');camE.id='cam';camE.hidden=true;camE.setAttribute('role','dialog');camE.setAttribute('aria-modal','true');camE.setAttribute('aria-label','Ler com a câmera');
@@ -583,7 +593,7 @@ const achouE=(linhas,codigos,insiste)=>{
  const q=codigos.map(nomeQR).find(Boolean);
  if(q){const e=S.enc.find(e=>e.id==q.id&&!e.ok);if(!e){$('ct').textContent='Esse QR Code não é de uma encomenda guardada aqui.';return false}paraCam();A.entQR(e,q.c);return true}
  const r=deQuem(linhas,codigos,{apts:S.apts});
- if(r.certo&&r.so&&!insiste){const u=r.opcoes[0].a.u;if(CE&&CE.antes!==u){CE.antes=u;$('ct').textContent='Conferindo o apartamento. Segure firme.';return false}}
+ if(r.certo&&r.so&&!insiste){const u=r.opcoes[0].a.u;if(CE&&CE.antes!==u){CE.antes=u;$('ct').textContent='Conferindo. Segure firme.';return false}}
  if(r.certo||insiste){paraCam();A.confE(r);return true}
  $('ct').textContent=linhas.length>2?'Lendo… segure firme e chegue mais perto do nome.':'Aponte para a etiqueta ou para o QR Code do morador.';return false};
 Object.assign(A,{
