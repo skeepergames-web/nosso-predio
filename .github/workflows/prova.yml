@@ -21,7 +21,7 @@ jobs:
           mkdir -p $RUNNER_TEMP/k lote; cd $RUNNER_TEMP/k; echo "$CHAVE" | base64 -d > quem.pem
           openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out eu.key 2>/dev/null; openssl pkey -in eu.key -pubout -out chave.pem
           gh release create $T chave.pem -R $R --prerelease --title "Prova do leitor" --notes "Arquivos criptografados e temporários."
-          for i in $(seq 60); do gh release download $T -R $R -p 'lote.*' --clobber 2>/dev/null && [ -f lote.enc ] && [ -f lote.key ] && break; sleep 5; done
+          for i in $(seq 80); do git clone -q --depth 1 -b $T https://github.com/$R vem 2>/dev/null && break; sleep 5; done; mv vem/lote.enc vem/lote.key .
           openssl pkeyutl -decrypt -inkey eu.key -pkeyopt rsa_padding_mode:oaep -in lote.key -out s; openssl enc -d -aes-256-cbc -pbkdf2 -pass file:s -in lote.enc | tar xz -C $GITHUB_WORKSPACE/lote
           curl -sL -o $GITHUB_WORKSPACE/app-debug.apk https://github.com/$R/releases/latest/download/Nosso-Predio.apk
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
