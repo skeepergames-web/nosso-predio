@@ -499,16 +499,16 @@ const ordenaE=r=>{const L=r.linhas||[],P=r.pos;if(!P||P.length!==L.length||L.len
  for(const i of it){const u=fil.find(f=>Math.abs(f.y-i.y)<.45*Math.min(f.h,i.h)&&Math.max(f.h,i.h)<1.8*Math.min(f.h,i.h)&&f.l.every(o=>i.x>=o.f-i.h*.4||i.f<=o.x+i.h*.4));if(u)u.l.push(i);else fil.push({y:i.y,h:i.h,l:[i]})}
  return fil.map(f=>f.l.sort((a,b)=>a.x-b.x).map(i=>i.t).join(' '))};
 // Título de quem recebe e de quem manda, mesmo com a leitura falhada ("Ent regar para", "Becebedor")
-const TITE=[['d',['destinatario','destinatariorecipient','entregarpara','entregara','recebedor','entrega','shipto','dest','para']],['r',['remetente','from','de']]];
+const TITE=[['d',['destinatario','destinataria','nomedodestinatario','comprador','receiver','recipient','cliente','nome','entregarpara','entregara','recebedor','entrega','shipto','dest','para']],['r',['remetente','from','de']]];
 const tituloE=l=>{const ps=letrasE(l).match(/[a-z0-9]+/g)||[],ate=[];let a='';for(const w of ps.slice(0,4)){a+=w;ate.push(a)}
  const sep=letrasE(l).match(/^[^:]{2,26}(?=:)/)?.[0].replace(/[^a-z0-9]/g,'');
  for(const[k,ts]of TITE)for(const t of ts){const curto=t.length<8;for(let i=ate.length-1;i>=0;i--){const w=soL(ate[i]),u=soL(t);if(w!==u&&(curto||errosE(w,u)>(t.length>9?2:1)))continue;
    if(curto&&t!=='shipto'&&!(sep===ate[i]||i===ps.length-1))continue;
-   let n=i+1,resto=l;while(n--)resto=resto.replace(/^[^A-Za-zÀ-ú0-9]*[A-Za-zÀ-ú0-9]+/,'');return{k,resto:resto.replace(/^[^A-Za-zÀ-ú0-9]+/,'')}}}
+   let n=i+1,resto=l;while(n--)resto=resto.replace(/^[^A-Za-zÀ-ú0-9]*[A-Za-zÀ-ú0-9]+/,'');return{k,resto:resto.replace(/^[^A-Za-zÀ-ú0-9]+/,'').replace(/^(I\s+)?(reci[a-z]*|receiver|nome|cliente|comprador)\b[^A-Za-zÀ-ú]*/i,'')}}}
  return null};
 const RUAE=/^r\b[. ]|\b(rua|av|avenida|travessa|estrada|rodovia|rod|alameda|al|praca|cep|aptos?|apt|ap|apartamento|unidade|bairro|bloco|torre|compl|complemento|condominio|cond|tel|telefone|sala|loja|galpao|km|pedido|peso|data|nf|nota|kg|volume|cpf|cnpj)\b|\b(ap|apto?)\d|\b(sp|rj|mg|es|pr|sc|rs|ba|pe|ce|df|go)\s*$|\/ ?(sp|rj|mg)\b|\b(jardim|vila) /;
 const LIGAE=new Set(['da','de','do','das','dos','e','di','del']),SOBRAE=new Set(['portaria','sr','sra','att','ac','aos','cuidados','cliente','nome']);
-const limpaE=t=>{t=t.normalize('NFC').replace(/\(?\b\d{2}\)?\s*9?\s?\d{4,5}[- ]?\d{4}.*$/,'').replace(/[-–(]\s*portaria.*$/i,'').trim().replace(/\s+/g,' ').replace(/[^A-Za-zÀ-ú0-9.]+$/,'').replace(/(?<=[A-Za-zÀ-ú])0|0(?=[A-Za-zÀ-ú])/g,'O').replace(/(?<=[A-Za-zÀ-ú])5(?=[A-Za-zÀ-ú]|$)/g,'S').replace(/(?<=[A-Za-zÀ-ú])1(?=[A-Za-zÀ-ú]|$)/g,'I');const l=letrasE(t);
+const limpaE=t=>{t=t.normalize('NFC').replace(/\(?\b\d{2}\)?\s*9?\s?\d{4,5}[- ]?\d{4}.*$/,'').replace(/\s*\(\s*\d.*$/,'').replace(/[-–(]\s*portaria.*$/i,'').trim().replace(/\s+/g,' ').replace(/[^A-Za-zÀ-ú0-9.]+$/,'').replace(/(?<=[A-Za-zÀ-ú])0|0(?=[A-Za-zÀ-ú])/g,'O').replace(/(?<=[A-Za-zÀ-ú])5(?=[A-Za-zÀ-ú]|$)/g,'S').replace(/(?<=[A-Za-zÀ-ú])1(?=[A-Za-zÀ-ú]|$)/g,'I');const l=letrasE(t);
  return/^[a-z][a-z.' -]{3,58}$/.test(l)&&l.split(' ').length<9&&/[a-z]{3}/.test(l)&&!RUAE.test(l)&&!tituloE(t)&&!LOJAS.some(([,r])=>r.test(l))?t:''};
 // Separa a parte de quem recebe e acha a linha do nome
 const parteE=linhas=>{const bl=[];let k='';const T=linhas.map(tituloE);const tem=T.some(t=>t?.k==='d');
@@ -518,7 +518,7 @@ const parteE=linhas=>{const bl=[];let k='';const T=linhas.map(tituloE);const tem
  if(!nome){const j=ls.findIndex(l=>/^r\b[. ]|\b(rua|av|avenida|alameda|al|travessa|estrada|rodovia|praca)\b/.test(letrasE(l)));for(let i=j-1;i>=0&&i>=j-3;i--)if(nome=limpaE(ls[i]))break;
   if(!nome)for(const l of ls)if(limpaE(l).split(' ').length>1){nome=limpaE(l);break}
   if(!nome)for(const l of ls)if(nome=limpaE(l))break}
- return{ls,nome}};
+ return{ls,nome,mais:ls.map(limpaE).filter(l=>l&&l!==nome&&l.split(' ').length>1)}};
 // Números de apartamento escritos na etiqueta. O número da rua, o CEP e telefones não contam.
 const aptosE=(ls,existe)=>{const out=[];let rua=-9;
  for(let i=0;i<ls.length;i++){let l=letrasE(ls[i]).replace(/\b[0-9o]{5}\s*[-–]?\s*[0-9o]{2}\s?[0-9o]\b/g,' ').replace(/\(?\b\d{2}\)?\s*9?\s?\d{4,5}[- ]\d{4}\b/g,' ');if(/\b(pedido|peso|data|nf|nota|cpf|tel)\b/.test(l))continue;
@@ -533,37 +533,38 @@ const aptosE=(ls,existe)=>{const out=[];let rua=-9;
  return out};
 // Quanto o nome lido combina com o do morador: 6 igual; 5 e 4 abreviado; 3 parecido, mas com sobrenome diferente
 const comparaE=(lido,mor)=>{const A=palavrasE(lido).filter(w=>!LIGAE.has(w)&&!SOBRAE.has(w)&&!/^\d+$/.test(w)),B=palavrasE(mor).filter(w=>!LIGAE.has(w));if(!A.length||!B.length)return 0;
- const ja=soL(A.join('')),jb=soL(B.join('')),e=errosE(ja,jb);if(e===0)return 6;if(jb.length>9&&e<=1)return 5.6;
+ const ja=soL(A.join('')),jb=soL(B.join('')),e=Math.min(errosE(ja,jb),errosE(soL(palavrasE(lido).join('')),soL(palavrasE(mor).join(''))));if(e===0)return 6;if(jb.length>9&&e<=1)return 5.6;
  if(B.length>2&&B[0].length+B[B.length-1].length>9&&errosE(ja,soL(B[0]+B[B.length-1]))<=1)return 4.6;
- const usa=new Set();let m=0,ini=0,falta=0,desc=0,prim=false;
+ const usa=new Set();let m=0,ini=0,falta=0,desc=0,prim=false,usaU=false;
  B.forEach((b,i)=>{let k=A.findIndex((a,x)=>!usa.has(x)&&a.length>1&&soL(a)===soL(b)),f=0;if(k<0&&b.length>=5){k=A.findIndex((a,x)=>!usa.has(x)&&a.length>3&&errosE(soL(a),soL(b))<=1);f=.7}
   if(k<0&&i){k=A.findIndex((a,x)=>!usa.has(x)&&x&&a.length===1&&soL(a)===soL(b[0]));if(k>=0){usa.add(k);ini++;return}}
-  if(k<0){falta++;return}usa.add(k);m++;desc+=f;if(!i&&k===0)prim=true});
+  if(k<0){falta++;return}usa.add(k);m++;desc+=f;if(i===B.length-1)usaU=true;if(!i&&k===0)prim=true});
  const sobra=A.filter((a,x)=>!usa.has(x)).length;
  if(!prim)return m>=2?2:m?.8:0;
  if(m+ini<2)return A.length===1||B.length===1?1.5-desc:.6;
  if(!falta&&!sobra)return(ini?5:6)-desc;
- if(!sobra)return(m>=2?4.6:4)-desc;
- if(!falta&&B.length>1)return 4.2-desc;
+ if(!sobra)return(!usaU?4:m>=2?4.6:4.2)-desc;
+ if(!falta&&B.length>1)return 4.1-desc;
  return 2.8-desc};
 // linhas: texto lido; codigos: códigos de barras e QR; base: apartamentos com moradores e nomes aprendidos
 const deQuem=(linhas,codigos,base)=>{
- const tudo=linhas.map(letrasE).join('\n'),{ls,nome}=parteE(linhas),bloco=letrasE(ls.join('\n'));
- const existe=n=>base.apts.some(a=>letrasE(a.u).match(/\d+/)?.[0]===n),nums=aptosE(ls,existe);
+ let nome='';const tudo=linhas.map(letrasE).join('\n'),{ls,mais,...pt}=parteE(linhas),bloco=letrasE(ls.join('\n'));
+ const existe=n=>base.apts.some(a=>letrasE(a.u).match(/\d+/)?.[0]===n),nums=aptosE(ls,existe);nome=pt.nome;
+ const melhor=n=>Math.max(0,...base.apts.flatMap(a=>(a.m||[]).map(r=>comparaE(n,r.n)))),b0=nome?melhor(nome):0;if(b0<4)for(const l of mais)if(melhor(l)>=4.6){nome=l;break}
  const pontos=base.apts.map(a=>{const m=letrasE(a.u).match(/^\s*(?:apto?\s*)?(\d+)[\s/-]*([a-z]*)\s*$/),num=m?m[1]:'',blo=m?m[2]:'';let ap=0;
   if(num)for(const x of nums)if(x.n===num){const b=!blo||x.b===blo||new RegExp('\\b(bloco|bl|torre)[\\s.:]*'+blo+'\\b').test(bloco);ap=Math.max(ap,b?(x.kw===1?5:4):2)}
   let pn=0,quem='';if(nome)for(const r of [...(a.m||[]),...(a.ap||[]).map(n=>({n,ap:1}))]){const v=comparaE(nome,r.n);if(r.ap&&v<4)continue;if(v>pn){pn=v;quem=r.ap?bonitoE(r.n):r.n}}
   return{a,p:ap+pn,forte:ap>=4,ap,nome:pn>=1.4?quem:'',pn}}).filter(x=>x.p>=1.4).sort((x,y)=>y.p-x.p);
  // Certeza só quando nome e apartamento não brigam
  const F=pontos.filter(x=>x.forte),estranho=nums.some(n=>n.kw&&!existe(n.n)),N=pontos.slice().sort((x,y)=>y.pn-x.pn),x=pontos[0];let certo=false;
- if(x&&F.length){const rival=N.find(z=>z!==x&&z.pn>=4&&z.pn>x.pn);certo=x.forte&&!(rival&&x.pn<4)&&!F.some(z=>z!==x&&z.pn>=x.pn-1)&&!(estranho&&x.pn<3)}
- else if(x&&!estranho){const y=N[1];certo=N[0]===x&&(x.pn>=5.2?!y||x.pn-y.pn>=1:x.pn>=3.9&&(!y||y.pn<2.5||x.pn-y.pn>=2.5));if(certo&&x.pn>=5.2&&y&&y.pn>=4&&palavrasE(nome).filter(w=>!LIGAE.has(w)).length<3)certo=false}
+ if(x&&F.length){const rival=N.find(z=>z!==x&&z.pn>=4&&z.pn>x.pn);certo=x.forte&&!!nome&&(x.pn>=1.4||palavrasE(nome).length>1)&&!(rival&&x.pn<4)&&!F.some(z=>z!==x&&z.pn>=x.pn-1)&&!(estranho&&x.pn<3)}
+ else if(x&&!estranho){const y=N[1];certo=N[0]===x&&(x.pn>=5.2?!y||x.pn-y.pn>=1:x.pn>=4.2&&(!y||y.pn<2.5||x.pn-y.pn>=2.5));if(certo&&x.pn>=5.2&&y&&y.pn>=4&&palavrasE(nome).filter(w=>!LIGAE.has(w)).length<3)certo=false}
  // Rastreio: o código de barras mais parecido com um; senão, o texto no formato de cada loja
  const loja=LOJAS.find(([,r])=>r.test(tudo)||codigos.some(c=>r.test(letrasE(c))))?.[0]||'';
  const limpos=codigos.flatMap(c=>{const j=/^\s*\{/.test(c)&&c.match(/"id"\s*:\s*"?(\d{8,20})/);return j?[j[1]]:[c.trim()]}).filter(c=>/^[A-Za-z0-9-]{8,40}$/.test(c)&&!/^\d{8}$/.test(c));
  const txt=linhas.map(l=>l.toUpperCase().replace(/[\s.]/g,'')),fmt=[/^[A-Z]{2}[0-9O]{9}[B8]R$/,/^BR[0-9O]{12}[A-Z]$/,/^TBR[0-9O]{9}$/,/^LP[0-9O]{14}(BR)?$/,/^LGG[0-9O]{9}$/,...(loja==='Mercado Livre'?[/^4[0-9O]{10}$/]:[])];let doTexto='';for(const t of txt)if(!doTexto&&fmt.some(f=>f.test(t))){const p=t.match(/^[A-Z]*?(?=[0-9O]{9})/)[0],f=/^[A-Z]{2}[0-9O]{9}8R$/.test(t)?t.slice(0,-2)+'BR':t;doTexto=p+f.slice(p.length).replace(/O(?=[0-9O]|$)/g,'0')}
  const rastreio=(limpos.find(c=>/^[A-Z]{2}\d{9}[A-Z]{2}$/i.test(c))||limpos.sort((a,b)=>b.length-a.length)[0]||doTexto||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
- return{certo,opcoes:pontos.filter(z=>z.p>=Math.min(x.p*.35,3)).slice(0,4),rastreio,loja,nome:nome&&nome.split(' ').length>1?bonitoE(nome):''}};
+ return{certo,so:certo&&x.pn<4,opcoes:pontos.filter(z=>z.p>=Math.min(x.p*.35,3)).slice(0,4),rastreio,loja,nome:nome&&nome.split(' ').length>1?bonitoE(nome):''}};
 const nomeQR=c=>{const m=String(c).match(/^NP1\.(\d+)\.(\d{4})$/);return m&&{id:+m[1],c:m[2]}};
 // Telas da etiqueta: câmera, confirmação e QR Code de retirada
 const camE=document.createElement('div');camE.id='cam';camE.hidden=true;camE.setAttribute('role','dialog');camE.setAttribute('aria-modal','true');camE.setAttribute('aria-label','Ler com a câmera');
@@ -578,6 +579,7 @@ const achouE=(linhas,codigos,insiste)=>{
  const q=codigos.map(nomeQR).find(Boolean);
  if(q){const e=S.enc.find(e=>e.id==q.id&&!e.ok);if(!e){$('ct').textContent='Esse QR Code não é de uma encomenda guardada aqui.';return false}paraCam();A.entQR(e,q.c);return true}
  const r=deQuem(linhas,codigos,{apts:S.apts});
+ if(r.certo&&r.so&&!insiste){const u=r.opcoes[0].a.u;if(CE&&CE.antes!==u){CE.antes=u;$('ct').textContent='Conferindo o apartamento. Segure firme.';return false}}
  if(r.certo||insiste){paraCam();A.confE(r);return true}
  $('ct').textContent=linhas.length>2?'Lendo… segure firme e chegue mais perto do nome.':'Aponte para a etiqueta ou para o QR Code do morador.';return false};
 Object.assign(A,{

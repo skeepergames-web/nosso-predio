@@ -27,7 +27,7 @@ jobs:
       - name: Gerar etiquetas
         env: { LOTE: "${{ matrix.lote }}" }
         run: |
-          sudo apt-get update -qq; sudo apt-get install -y -qq fonts-dejavu fonts-liberation fonts-roboto fonts-open-sans; for f in fonts-liberation-sans-narrow fonts-comic-neue fonts-humor-sans fonts-dkg-handwriting fonts-dejavu-extra fonts-roboto-unhinted; do sudo apt-get install -y -qq $f || true; done
+          sudo apt-get update -qq; sudo apt-get install -y -qq fonts-dejavu fonts-liberation fonts-roboto fonts-open-sans; for f in fonts-liberation-sans-narrow fonts-comic-neue fonts-humor-sans fonts-dkg-handwriting fonts-dejavu-extra fonts-roboto-unhinted fonts-lato fonts-ubuntu fonts-noto-core fonts-freefont-ttf fonts-crosextra-carlito; do sudo apt-get install -y -qq $f || true; done
           pip install -q --break-system-packages pillow python-barcode qrcode
           IFS=: read S N T <<< "$LOTE"; python3 teste/etiqueta/gera.py $S $N lote $T
           curl -sL -o app-debug.apk https://github.com/${{ github.repository }}/releases/latest/download/Nosso-Predio.apk

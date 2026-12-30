@@ -4,12 +4,13 @@ import sys,os,json,random,glob,math,unicodedata
 from PIL import Image,ImageDraw,ImageFont,ImageFilter,ImageEnhance,ImageChops
 import barcode; from barcode.writer import ImageWriter
 import qrcode
-sem,N,D=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3];FINAL='final' in sys.argv;os.makedirs(D,exist_ok=True);R=random.Random(sem)
+sem,N,D=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3];F3='final3' in sys.argv;FINAL='final' in sys.argv or F3;os.makedirs(D,exist_ok=True);R=random.Random(sem)
 fs=glob.glob('/usr/share/fonts/**/*.[to]tf',recursive=True)
 def fam(reg,bold):
     a=[f for f in fs if os.path.basename(f).lower()==reg.lower()];b=[f for f in fs if os.path.basename(f).lower()==bold.lower()];return(a[0],b[0]) if a and b else None
 LET=[x for x in ([fam('LiberationSans-Regular.ttf','LiberationSans-Bold.ttf'),fam('DejaVuSans.ttf','DejaVuSans-Bold.ttf'),fam('LiberationMono-Regular.ttf','LiberationMono-Bold.ttf')] if not FINAL else [fam('Roboto-Regular.ttf','Roboto-Bold.ttf'),fam('LiberationSansNarrow-Regular.ttf','LiberationSansNarrow-Bold.ttf'),fam('DejaVuSansCondensed.ttf','DejaVuSansCondensed-Bold.ttf'),fam('OpenSans-Regular.ttf','OpenSans-Bold.ttf'),fam('LiberationSerif-Regular.ttf','LiberationSerif-Bold.ttf')]) if x]
 MAO=[f for f in fs if any(k in os.path.basename(f).lower() for k in ('comicneue-regular','comicneue-bold','caveat','kalam','humor','dkghandwriting','domesticmanners'))]
+if F3:LET=[x for x in [fam('Lato-Regular.ttf','Lato-Bold.ttf'),fam('Ubuntu-R.ttf','Ubuntu-B.ttf'),fam('NotoSans-Regular.ttf','NotoSans-Bold.ttf'),fam('FreeSans.ttf','FreeSansBold.ttf'),fam('Carlito-Regular.ttf','Carlito-Bold.ttf')] if x] or LET
 print('letras',len(LET),'à mão',len(MAO))
 # Prédio fixo: 12 andares x 8, com moradores
 P=random.Random(7);PN='Ana Maria João José Carlos Paulo Lucas Pedro Marcos Luiz Gabriel Rafael Bruno Juliana Fernanda Patrícia Aline Camila Amanda Larissa Beatriz Letícia Vanessa Mariana Rodrigo Felipe Gustavo Eduardo Thiago André Diego Renata Sandra Márcia Cláudia Simone Tereza Antônia Francisca Raimundo Sebastião Vera Lúcia Sônia Regina Daniela Bianca Natália Priscila Vinícius Leonardo Matheus Caio Igor Yasmin Helena Alice Laura Débora Mônica Elaine Cristiane'.split();SN='Silva Santos Oliveira Souza Rodrigues Ferreira Alves Pereira Lima Gomes Costa Ribeiro Martins Carvalho Almeida Lopes Soares Fernandes Vieira Barbosa Rocha Dias Nascimento Andrade Moreira Nunes Marques Machado Mendes Freitas Cardoso Ramos Gonçalves Santana Teixeira Araújo Pinto Cavalcanti Monteiro Moura Correia Batista Campos Azevedo Brito Farias Peixoto Coelho Siqueira Queiroz'.split()
@@ -62,6 +63,7 @@ def etiqueta(j,dest,end,cod):
         d.text((x,y),t,font=f,fill=cor);return y+int(s*1.42)
     s=R.choice([30,34,38,42]) if not mao else R.choice([48,56]);y=30
     rot=R.choice(['DESTINATÁRIO','Destinatário:','DESTINATARIO','Entregar para:','DEST:','Recebedor'] if not FINAL else ['DESTINATÁRIO / RECIPIENT','Ship to:','Para:','Destinatario','ENTREGA','Entregar a'])
+    if F3:rot=R.choice(['Destinatário(a):','NOME:','Cliente:','Nome do destinatário','RECEIVER','ENTREGAR PARA','A/C:','DESTINATARIO'])
     rl=['Loja Central Ltda','Moda Bella Confecções','Tech Imports','Casa & Cia','Carlos Eduardo Pinto ME','Livraria Aurora'];rend=[R.choice(['Av. Paulista, 1500 sala 804','Rua do Comércio, 45 loja 3','Rod. Anhanguera km 21 galpão 5','Rua XV de Novembro, 1204 apto 32']),R.choice(['São Paulo - SP 01310-100','Cajamar - SP 07776-000','Extrema/MG 37640-000'])]
     def cab(y):
         if mao:return y
@@ -83,7 +85,7 @@ def etiqueta(j,dest,end,cod):
         for t in end:y=tx(40,y,t,s)
         return y+16
     def reme(y):
-        y=tx(40,y,R.choice(['REMETENTE','Remetente:','De:'] if FINAL else ['REMETENTE','Remetente:']),26,1);y=tx(40,y,R.choice(rl),26)
+        y=tx(40,y,R.choice(['Vendedor:','REMETENTE:','SENDER','Remetente / From'] if F3 else ['REMETENTE','Remetente:','De:'] if FINAL else ['REMETENTE','Remetente:']),26,1);y=tx(40,y,R.choice(rl),26)
         for t in rend:y=tx(40,y,t,26)
         return y+12
     ordem={0:[cab,bar,des,reme],1:[cab,des,bar,reme],2:[cab,reme,bar,des],3:[cab,bar,des]}[R.choice([0,0,1,2,3])]
